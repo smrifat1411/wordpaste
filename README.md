@@ -306,6 +306,20 @@ A few things worth knowing:
 - **Google Docs equations.** Docs copies them as images, so there is no LaTeX to
   recover.
 
+## In Tiptap and Lexical
+
+wordpaste is an independent project. This is where the editors' own projects have
+picked it up:
+
+- **Tiptap** lists it in
+  [Awesome Tiptap](https://github.com/ueberdosis/awesome-tiptap#community-extensions),
+  the list of community extensions the Tiptap team keeps.
+- **Lexical** ships its own import for Word lists since 0.50. I wrote it, in
+  [#9082](https://github.com/facebook/lexical/pull/9082).
+- **Lexical** 0.53 added a way to clean HTML during a paste, and
+  [#9312](https://github.com/facebook/lexical/pull/9312) names wordpaste as an
+  example of what it is for.
+
 ## Content you already saved
 
 If Word HTML is already in your database, run the same function over it. The
