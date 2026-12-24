@@ -18,6 +18,12 @@ excel16-mac-table.html, google-sheets-table.html
   for Mac (its Generator meta says Excel 15) and from Google Sheets in Chrome,
   read off the macOS pasteboard. MIT License, same as the package.
 
+google-docs-chrome.html, libreoffice-writer.html, libreoffice-equation.html
+  Captured by the wordpaste author on 2026-12-25 from Google Docs in Chrome and
+  from LibreOffice Writer 26.2 for Mac, read off the macOS pasteboard. The
+  temporary folder in the LibreOffice picture path was shortened. MIT License,
+  same as the package.
+
 The MIT License text applies to each: permission is hereby granted, free of
 charge, to any person obtaining a copy of this software and associated
 documentation files, to deal in the Software without restriction, subject to

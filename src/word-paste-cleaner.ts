@@ -145,6 +145,23 @@ function toolbarBox(pre: Element): Element | null {
   return around <= 40 ? box : null;
 }
 
+// ── LibreOffice ────────────────────────────────────────────────────────────
+
+const LIBREOFFICE = /<meta name="generator" content="(?:LibreOffice|OpenOffice)/i;
+
+/** LibreOffice writes fonts, colours and alignment as HTML 3 tags and attributes. */
+function modernizeMarkup(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+
+  doc.querySelectorAll('font').forEach((el) => el.replaceWith(...Array.from(el.childNodes)));
+  doc.querySelectorAll('[bgcolor]').forEach((el) => el.removeAttribute('bgcolor'));
+  doc.querySelectorAll('p[align], h1[align], h2[align], h3[align], h4[align], h5[align], h6[align], td[align], th[align]').forEach((el) => {
+    el.setAttribute('style', `text-align: ${el.getAttribute('align')}`);
+    el.removeAttribute('align');
+  });
+  return doc.body.innerHTML;
+}
+
 // ── Shared cleanup ─────────────────────────────────────────────────────────
 
 /** Drop every inline style except text-align, which is the author's layout. */
@@ -183,10 +200,64 @@ function applyInlineStyleAsTags(doc: Document, el: Element): void {
   const css = el.getAttribute('style') ?? '';
   for (const [pattern, tag] of STYLE_AS_TAG) {
     if (!pattern.test(css)) continue;
+    // Docs underlines the text of every link; the link is the underline.
+    if (tag === 'u' && el.closest('a')) continue;
     const wrapper = doc.createElement(tag);
     while (el.firstChild) wrapper.appendChild(el.firstChild);
     el.appendChild(wrapper);
   }
+}
+
+const LIST_TYPE: Record<string, string> = {
+  'lower-alpha': 'a',
+  'lower-latin': 'a',
+  'upper-alpha': 'A',
+  'upper-latin': 'A',
+  'lower-roman': 'i',
+  'upper-roman': 'I',
+};
+
+/**
+ * Docs writes a nested list as separate sibling lists and keeps the depth only
+ * in each item's `aria-level`. Put them back inside the item they belong to.
+ */
+function nestDocsLists(doc: Document): void {
+  let open: Array<{ list: Element; level: number }> = [];
+
+  doc.querySelectorAll('ol, ul').forEach((list) => {
+    const first = list.querySelector(':scope > li[aria-level]');
+    if (!first) return;
+
+    const level = Number(first.getAttribute('aria-level'));
+    const marker = /list-style-type\s*:\s*([\w-]+)/i.exec(first.getAttribute('style') ?? '');
+    const type = LIST_TYPE[marker?.[1]?.toLowerCase() ?? ''];
+    if (type && list.tagName === 'OL') list.setAttribute('type', type);
+
+    if (list.previousElementSibling !== open[0]?.list) open = [];
+    while (open.length && open[open.length - 1]!.level > level) open.pop();
+    const last = open[open.length - 1];
+
+    if (last && last.level < level) {
+      last.list.lastElementChild!.append(list);
+      open.push({ list, level });
+    } else if (
+      last &&
+      last.list.tagName === list.tagName &&
+      (list.tagName === 'UL' || list.hasAttribute('start'))
+    ) {
+      last.list.append(...Array.from(list.children));
+      list.remove();
+    } else {
+      if (last && open.length > 1) last.list.after(list);
+      open.pop();
+      open.push({ list, level });
+    }
+  });
+
+  doc.querySelectorAll('li[aria-level]').forEach((li) => {
+    li.removeAttribute('aria-level');
+    li.querySelectorAll(':scope > p[role="presentation"]').forEach((p) => p.removeAttribute('role'));
+  });
 }
 
 /**
@@ -217,6 +288,9 @@ export function cleanGoogleDocsHtml(html: string): string {
     link.parentElement!.removeAttribute('style');
   });
 
+  doc.querySelectorAll('br.Apple-interchange-newline').forEach((el) => el.remove());
+
+  nestDocsLists(doc);
   doc.querySelectorAll('[style]').forEach((el) => applyInlineStyleAsTags(doc, el));
 
   keepOnlyTextAlign(doc);
@@ -620,6 +694,7 @@ export function stripInlineColors(html: string): string {
  */
 export function transformPastedHTML(html: string): string {
   if (isWordHtml(html)) return stripInlineColors(cleanWordHtml(html));
+  if (LIBREOFFICE.test(html)) return stripInlineColors(cleanWordHtml(modernizeMarkup(html)));
   html = unwrapCodeBlocks(html);
   if (hasWordMath(html)) return stripInlineColors(cleanWordHtml(html));
   if (isGoogleDocsHtml(html)) return stripInlineColors(cleanGoogleDocsHtml(html));

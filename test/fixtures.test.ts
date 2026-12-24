@@ -54,6 +54,38 @@ describe('real clipboard dumps', () => {
     expect(out.match(/<td/g)).toHaveLength(17);
   });
 
+  it('Google Docs: nested lists nest, with their numbering style', () => {
+    const out = transformPastedHTML(fixture('google-docs-chrome'));
+    expect(out).not.toMatch(/docs-internal|aria-level|font-|color|Apple-interchange/);
+    expect(out.match(/<ol/g)).toHaveLength(2);
+    expect(out.match(/<ul/g)).toHaveLength(2);
+    expect(out).toMatch(/Measure the pipe<\/span><\/p><ol type="a"><li/);
+    expect(out).toMatch(/Width<\/span><\/p><\/li><\/ol><\/li><li[^>]*><p[^>]*><span>Read the chart/);
+    expect(out).toMatch(/<\/p><ul><li[^>]*><p[^>]*><span>Not cm/);
+    expect(out).toContain('<a href="https://example.com/notes"><span>the notes</span></a>');
+    expect(out).toContain('<u>Underlined</u>');
+    expect(out).toContain('style="text-align: center"');
+    expect(out).toContain('colspan="2"');
+  });
+
+  it('LibreOffice Writer: fonts and colours go; lists, alignment and the table stay', () => {
+    const out = transformPastedHTML(fixture('libreoffice-writer'));
+    expect(out).not.toMatch(/<font|color|background|border-|margin|<style|<meta/);
+    expect(out).toContain('School is closed on Sunday.');
+    expect(out).toMatch(/<p style="text-align: center">\s*<b>Notice for parents/);
+    expect(out).toMatch(/<ol type="a">\s*<li><p>Name/);
+    expect(out).toMatch(/<p style="text-align: right">\s*500/);
+    expect(out).toContain('colspan="2"');
+  });
+
+  it('LibreOffice Writer: the dead picture goes; it copies no equation to recover', () => {
+    const html = fixture('libreoffice-equation');
+    expect(html).not.toMatch(/<math/i);
+    const out = transformPastedHTML(html);
+    expect(out).not.toMatch(/<img|margin/);
+    expect(out).toContain('Label the diagram.');
+  });
+
   it('Google Sheets: wrapper, stylesheet and bookkeeping go; formatting and the link stay', () => {
     const out = transformPastedHTML(fixture('google-sheets-table'));
     expect(out).not.toMatch(wordJunk);
