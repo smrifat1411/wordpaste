@@ -1,7 +1,7 @@
 {
   "name": "wordpaste",
   "version": "0.14.1",
-  "description": "Clean clipboard HTML from Microsoft Word, LibreOffice Writer, Google Docs, Google Sheets, Outlook and Excel on paste, and keep equations editable as LaTeX (OMML and MathML). Zero dependencies. Tiptap, ProseMirror, Lexical or plain contenteditable.",
+  "description": "Paste from anywhere and it comes out right. Cleans what users paste into a web editor from Word, Google Docs, Excel, ChatGPT and more. Lists, tables and equations stay editable. Zero dependencies. Tiptap, ProseMirror, Lexical, Quill, TinyMCE, CKEditor.",
   "keywords": [
     "word",
     "paste",
@@ -30,7 +30,10 @@
     "google-sheets",
     "excel",
     "spreadsheet",
-    "libreoffice"
+    "libreoffice",
+    "chatgpt",
+    "tinymce",
+    "ckeditor"
   ],
   "license": "MIT",
   "author": "Rifat Hossain",
@@ -38,7 +41,7 @@
     "type": "git",
     "url": "git+https://github.com/smrifat1411/wordpaste.git"
   },
-  "homepage": "https://github.com/smrifat1411/wordpaste#readme",
+  "homepage": "https://smrifat1411.github.io/wordpaste/",
   "bugs": {
     "url": "https://github.com/smrifat1411/wordpaste/issues"
   },

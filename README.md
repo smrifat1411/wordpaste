@@ -4,30 +4,32 @@
 [![CI](https://github.com/smrifat1411/wordpaste/actions/workflows/ci.yml/badge.svg)](https://github.com/smrifat1411/wordpaste/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/npm/l/wordpaste.svg)](./LICENSE)
 
-Cleans the HTML that Word, Google Docs, Excel and AI chats put on the clipboard,
-so it pastes properly into a web editor. Equations stay editable, as LaTeX.
+**Paste from anywhere. It comes out right.**
 
-**[Try it with your own document](https://smrifat1411.github.io/wordpaste/)**
+wordpaste is one function that cleans up whatever your users paste into your
+editor. Lists stay lists, tables stay tables, and equations stay editable.
 
-Copy a two-item numbered list out of Word and the second item, an equation,
-reaches your editor like this:
+It handles Word, Excel, Google Docs, Google Sheets, LibreOffice, Outlook,
+ChatGPT, Claude, Gemini, DeepSeek and [more](#where-it-works), in Tiptap,
+ProseMirror, Lexical, Quill, TinyMCE, CKEditor or a plain `contenteditable`.
 
-```html
-<p class=MsoListParagraphCxSpLast style='text-indent:-.25in;mso-list:l0 level1 lfo1'>
-  <![if !supportLists]><span style='mso-list:Ignore'>2.<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp; </span></span><![endif]>
-  <m:oMath><m:r>v=</m:r><m:f><m:num><m:r>d</m:r></m:num><m:den><m:r>t</m:r></m:den></m:f></m:oMath><o:p></o:p>
-</p>
-```
+**[Try it](https://smrifat1411.github.io/wordpaste/)** with samples from Word,
+Excel, Google Docs, ChatGPT, Claude and Gemini, or paste your own.
+**[Read the guide](https://smrifat1411.github.io/wordpaste/guide.html)** for the
+exact code for your editor.
 
-The "2." is plain text and most editors throw the equation away. After
-wordpaste, the whole list is:
+![A question paper in Word, pasted without wordpaste and with it. Without it the numbers are typed text and the equation has collapsed. With it the list and the equation are intact.](https://smrifat1411.github.io/wordpaste/og.png)
 
-```html
-<ol>
-  <li><b>Find the speed</b></li>
-  <li><span data-type="inline-math" data-latex="v=\frac{d}{t}">v=\frac{d}{t}</span></li>
-</ol>
-```
+## What it fixes
+
+| Your users paste | Without it | With it |
+| --- | --- | --- |
+| A list from Word | Paragraphs with the numbers typed in | A real list, nested, with the same numbering |
+| An equation | A picture or loose characters | LaTeX they can edit |
+| A table from Excel | Bold and alignment are lost | Bold, alignment and merged cells stay |
+| Styled text | The other app's colours, fonts and sizes | Bold, italic and links, in your own style |
+| Code from an AI chat | A language label and "Copy" in the text | Only the code |
+| A reviewed document | Deleted text and comments come along | Only the final text |
 
 I wrote it for a learning platform where teachers paste exam papers out of
 Word. The editors I looked at either charge for Word paste or lose the
@@ -227,8 +229,10 @@ Run it: [vanilla JavaScript](https://smrifat1411.github.io/wordpaste/examples/va
 
 ### Other editors
 
-TinyMCE, CKEditor 5, Froala, Plate, BlockNote, Milkdown, Trix, Svelte, Angular
-and Markdown are in [docs/other-editors.md](./docs/other-editors.md).
+The [guide](https://smrifat1411.github.io/wordpaste/guide.html#editors) has the
+exact code for TinyMCE, CKEditor 5, Froala, Plate, BlockNote, Milkdown and Trix.
+[docs/other-editors.md](./docs/other-editors.md) adds Svelte, Angular and
+Markdown.
 
 ## Showing equations
 
@@ -249,9 +253,9 @@ document.querySelectorAll('[data-latex]').forEach((el) => {
 });
 ```
 
-## What it handles
+## Where it works
 
-| Copied from | Cleaned | Equations | Tested on a real paste |
+| Copied from | Cleaned up | Equations | Real copy tested |
 | --- | --- | --- | --- |
 | Microsoft Word | Yes | Yes | Word 2007 (Windows), Word 15 (Mac) |
 | Excel | Yes | | Excel 16 (Mac) |
@@ -265,8 +269,9 @@ document.querySelectorAll('[data-latex]').forEach((el) => {
 | Doubao, Qwen | Equations | Yes | Not yet |
 | Kimi | Code blocks | No | Not yet |
 
-"Not yet" means the tests use HTML I wrote by hand or took from the page's code. If you use one of those
-apps, the raw clipboard HTML in an issue would help a lot.
+"Not yet" means the tests use HTML I wrote by hand or took from the page's code.
+If you use one of those apps, the raw clipboard HTML in an issue would help a lot.
+Anything not listed keeps its HTML and only loses its text colours.
 
 **Kept:** bold, italic, underline, superscript, subscript, links, lists, tables,
 merged cells, text alignment.
@@ -296,6 +301,12 @@ A few things worth knowing:
   upload.
 - **Google Docs equations.** Docs copies them as images, so there is no LaTeX to
   recover.
+
+## Content you already saved
+
+If Word HTML is already in your database, run the same function over it. The
+[guide](https://smrifat1411.github.io/wordpaste/guide.html#stored) has a script
+for Node and says what to check first.
 
 ## Equations from a .docx file
 
@@ -361,3 +372,6 @@ HTML. For a pull request, run `npm test` first. I keep the package small, so ask
 before building a new feature.
 
 Changes are in the [changelog](./CHANGELOG.md). [MIT licensed](./LICENSE).
+
+Made by [Rifat Hossain](https://smrifat1411.github.io/), who also builds
+[Lectave](https://lectave.com), a learning management system.

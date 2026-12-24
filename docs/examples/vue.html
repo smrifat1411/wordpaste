@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Paste from Word in Vue — clean the clipboard HTML on paste</title>
+    <title>Paste from Word in Vue: clean the clipboard HTML on paste</title>
     <meta name="description" content="Working Vue example: intercept the paste event, strip Microsoft Word formatting and keep the equations editable. One HTML file, no build." />
     <link rel="canonical" href="https://smrifat1411.github.io/wordpaste/examples/vue.html" />
-    <meta property="og:title" content="Paste from Word in Vue — clean the clipboard HTML on paste" />
+    <meta property="og:title" content="Paste from Word in Vue: clean the clipboard HTML on paste" />
     <meta property="og:description" content="Working Vue example: intercept the paste event, strip Microsoft Word formatting and keep the equations editable. One HTML file, no build." />
     <meta property="og:url" content="https://smrifat1411.github.io/wordpaste/examples/vue.html" />
     <meta property="og:image" content="https://smrifat1411.github.io/wordpaste/og.png" />
@@ -17,55 +17,34 @@
       integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
       crossorigin="anonymous"
     />
-    <style>
-      :root { color-scheme: light dark; }
-      body {
-        max-width: 760px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem;
-        font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, sans-serif;
-      }
-      h1 { font-size: 1.4rem; margin: 0 0 .3rem; }
-      p.sub { margin: 0 0 1.25rem; color: #71717a; }
-      a { color: #059669; }
-      .box { min-height: 180px; padding: 1rem; border: 1px solid #d4d4d8; border-radius: 10px; }
-      .tiptap { outline: none; }
-      .tiptap p { margin: 0 0 .7em; }
-      button {
-        font: inherit; font-size: .88rem; padding: .35rem .8rem; margin: .9rem .4rem 0 0;
-        border: 1px solid #d4d4d8; border-radius: 7px; background: transparent;
-        color: inherit; cursor: pointer;
-      }
-      pre {
-        margin-top: 1.75rem; padding: 1rem; overflow-x: auto;
-        background: #fafafa; border: 1px solid #e4e4e7; border-radius: 10px;
-        font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      @media (prefers-color-scheme: dark) {
-        .box, button { border-color: #3f3f46; }
-        pre { background: #18181b; border-color: #27272a; }
-        p.sub { color: #a1a1aa; }
-      }
-      .tiptap table { border-collapse: collapse; margin: 0.75rem 0; }
-      .tiptap th, .tiptap td { border: 1px solid #8886; padding: 4px 10px; text-align: left; }
-      .tiptap th p, .tiptap td p { margin: 0; }
-    </style>
+    <link rel="stylesheet" href="../site.css" />
   </head>
   <body>
-    <h1>Paste from Word in Vue</h1>
-    <p class="sub">
-      Real Vue 3, no build step. Vue is the framework; Tiptap is the editor —
-      wordpaste plugs into the editor, not the framework.
-      <a href="../">Back to the playground</a>
-    </p>
+    <header class="wrap top">
+      <a class="name" href="../">wordpaste</a>
+      <nav aria-label="Main">
+        <a href="../guide.html">Guide</a>
+        <a href="../omml-to-latex.html">OMML to LaTeX</a>
+        <a href="https://www.npmjs.com/package/wordpaste">npm</a>
+        <a href="https://github.com/smrifat1411/wordpaste">GitHub</a>
+      </nav>
+    </header>
+    <main class="wrap example">
+    <h1>Paste into a Vue editor</h1>
+    <p class="lead">Vue is the framework and Tiptap is the editor. wordpaste goes into the editor.</p>
 
     <div id="app"></div>
     <pre id="code"></pre>
+    <p class="quiet" style="margin-top: 1.5rem">The steps for this editor are in <a href="../guide.html#react-vue">the guide</a>.</p>
+    </main>
+
 
     <script type="module">
       import { createApp, h as vh, onBeforeUnmount } from 'https://esm.sh/vue@3';
       import { EditorContent, useEditor } from 'https://esm.sh/@tiptap/vue-3@3?deps=vue@3';
       import StarterKit from 'https://esm.sh/@tiptap/starter-kit@3';
       import TextAlign from 'https://esm.sh/@tiptap/extension-text-align@3';
-      import * as mathMod from 'https://esm.sh/@tiptap/extension-mathematics@3';
+      import * as mathMod from 'https://esm.sh/@tiptap/extension-mathematics@3?deps=katex@0.16.11';
       import { TableKit } from 'https://esm.sh/@tiptap/extension-table@3';
       import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.1';
 
@@ -90,7 +69,7 @@
               TextAlign.configure({ types: ['heading', 'paragraph'] }),
             ],
             editorProps: { transformPastedHTML },
-            content: '<p>Paste from Word here…</p>',
+            content: '<p>Paste here…</p>',
           });
 
           onBeforeUnmount(() => editor.value?.destroy());
@@ -117,7 +96,7 @@ import { transformPastedHTML } from 'wordpaste';
 const editor = useEditor({
   extensions: [StarterKit],
   editorProps: { transformPastedHTML },
-  content: '<p>Paste from Word here…</p>',
+  content: '<p>Paste here…</p>',
 });
 <\/script>
 

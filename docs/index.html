@@ -4,696 +4,792 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="google-site-verification" content="O_-CvfwRZaSp4kfoAnFgZpuc-v2Qup-q_v-EcTcAHWo" />
-    <title>Paste from Word in JavaScript — clean HTML, editable equations | wordpaste</title>
-    <meta
-      name="description"
-      content="Live playground for wordpaste: paste from Microsoft Word into a real editor. Word's junk is stripped and the equations stay editable. Free, MIT, zero dependencies."
-    />
+    <title>wordpaste: clean paste from Word, Google Docs, Excel and ChatGPT for web editors</title>
+    <meta name="description" content="One JavaScript function that cleans what people paste into your editor. Lists stay lists, tables stay tables, equations stay editable. Free, MIT, zero dependencies." />
     <link rel="canonical" href="https://smrifat1411.github.io/wordpaste/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://smrifat1411.github.io/wordpaste/" />
-    <meta property="og:title" content="wordpaste — paste from Word, keep your equations" />
-    <meta
-      property="og:description"
-      content="Word paste normally turns equations into screenshots. This keeps them as editable LaTeX. 6.3 kB, zero dependencies, works with Tiptap, Lexical or plain contenteditable."
-    />
+    <meta property="og:title" content="Paste from anywhere. It comes out right." />
+    <meta property="og:description" content="One JavaScript function that cleans what people paste into your editor. Lists stay lists, tables stay tables, equations stay editable. Free, MIT, zero dependencies." />
     <meta property="og:image" content="https://smrifat1411.github.io/wordpaste/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://smrifat1411.github.io/wordpaste/og.png" />
-    <meta name="twitter:title" content="wordpaste — paste from Word, keep your equations" />
-    <meta
-      name="twitter:description"
-      content="Word paste normally turns equations into screenshots. This keeps them as editable LaTeX. 6.3 kB, zero dependencies."
-    />
+    <meta name="twitter:title" content="Paste from anywhere. It comes out right." />
+    <meta name="twitter:description" content="One JavaScript function that cleans what people paste into your editor. Lists stay lists, tables stay tables, equations stay editable. Free, MIT, zero dependencies." />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
       integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+"
       crossorigin="anonymous"
     />
+    <link rel="stylesheet" href="./site.css" />
     <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #fff; --fg: #18181b; --muted: #71717a; --faint: #a1a1aa;
-        --line: #e4e4e7; --soft: #fafafa; --raised: #f4f4f5;
-        --accent: #059669; --accent-soft: #ecfdf5; --bad: #dc2626;
-        --radius: 12px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #09090b; --fg: #f4f4f5; --muted: #a1a1aa; --faint: #71717a;
-          --line: #27272a; --soft: #111114; --raised: #1a1a1f;
-          --accent: #34d399; --accent-soft: #052e23; --bad: #f87171;
-        }
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0; padding: 3rem 1.25rem 5rem;
-        background: var(--bg); color: var(--fg);
-        font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      main { max-width: 1200px; margin: 0 auto; }
-      a { color: var(--accent); }
+      .hero { padding-block: clamp(2.5rem, 8vw, 6.5rem) clamp(2.5rem, 6vw, 4.5rem); }
+      .hero p { margin: clamp(1.25rem, 3vw, 2rem) 0 clamp(1.5rem, 3vw, 2.25rem); max-width: 38rem; font-size: clamp(1.125rem, 1.8vw, 1.3125rem); line-height: 1.5; color: var(--quiet); }
+      .do { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-      .eyebrow {
-        display: inline-block; margin: 0 0 0.7rem; padding: 0.2rem 0.65rem;
-        font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
-        text-transform: uppercase; color: var(--accent);
-        background: var(--accent-soft); border-radius: 999px;
-      }
-      h1 {
-        margin: 0 0 0.5rem; font-size: clamp(1.85rem, 4vw, 2.5rem);
-        letter-spacing: -0.03em; line-height: 1.15;
-      }
-      .lede { margin: 0 0 1.1rem; max-width: 64ch; font-size: 1.05rem; color: var(--muted); }
-      .lede b { color: var(--fg); font-weight: 600; }
-      .hero-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 2.25rem; }
-      .btn {
-        display: inline-flex; align-items: center; padding: 0.42rem 0.9rem;
-        font-size: 0.88rem; font-weight: 500; text-decoration: none;
-        border-radius: 8px; border: 1px solid var(--line);
-        color: var(--fg); background: var(--bg);
-      }
-      .btn:hover { border-color: var(--accent); color: var(--accent); }
-      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-      .btn:focus { outline: none; }
-      .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .btn code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
-      .btn-icon { display: inline-flex; margin-right: 0.4rem; }
-      .btn-icon img { display: block; width: 14px; height: 14px; }
-      @media (prefers-color-scheme: dark) {
-        .btn-icon img { filter: invert(1); }
-      }
+      .demo { background: var(--tint); padding-block: clamp(2rem, 5vw, 3.5rem); }
+      .pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.5rem; margin-bottom: 1.5rem; }
+      .pick button { padding: 0.25rem 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; color: var(--quiet); cursor: pointer; }
+      .pick button:hover { color: var(--ink); }
+      .pick button[aria-pressed='true'] { color: var(--ink); font-weight: 600; border-color: var(--accent); }
+      .sheets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+      @media (max-width: 52rem) { .sheets { grid-template-columns: minmax(0, 1fr); } }
+      .sheets h2 { margin-bottom: 0.6rem; font-size: 1rem; letter-spacing: -0.01em; }
+      .page-doc, .sheets textarea, .sheets pre { display: block; width: 100%; height: 21rem; margin: 0; padding: 1.5rem clamp(1.125rem, 3vw, 2rem); overflow: auto; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+      .page-doc pre { height: auto; border: 0; }
+      .page-doc:focus-within { border-color: var(--accent); }
+      .sheets textarea { resize: none; color: var(--ink); line-height: 1.6; font-size: 0.8125rem; }
+      .sheets pre.html { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-size: 0.8125rem; }
+      [hidden] { display: none !important; }
+      .page-doc img:not([src^='http']):not([src^='data:']) { display: block; width: 100%; max-width: 13rem; height: 4.5rem; border: 1px dashed var(--bad); }
+      .page-doc [data-latex] { cursor: pointer; border-radius: 3px; }
+      .page-doc [data-latex]:hover { background: var(--tint); }
+      .say { margin: 0.75rem 0 0; min-height: 3.2em; color: var(--quiet); }
+      .under { margin: 1.25rem 0 0; padding-top: 1.25rem; max-width: none; border-top: 1px solid var(--line); }
+      .link { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.22em; cursor: pointer; }
+      .link:hover { color: var(--accent); }
+      #mathbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+      #mathinput { flex: 1; min-width: 12rem; padding: 0.55rem 0.75rem; border: 1px solid var(--accent); border-radius: 6px; background: var(--sheet); color: var(--ink); font: 0.875rem/1.5 var(--mono); }
+      .editors { columns: 3 9rem; column-gap: 2rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+      .editors li { padding-block: 0.2rem; }
+      .hero { padding-block: clamp(2rem, 6vw, 4.5rem) clamp(2.25rem, 4vw, 3rem); }
+      .demo { padding-block: clamp(1.5rem, 3vw, 2.25rem); border-radius: 14px; background: var(--tone); transition: background-color 0.35s ease; }
+      .demo > div { padding-inline: clamp(1rem, 3vw, 2.25rem); }
 
-      .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.9rem; }
-      .toolbar .label { font-size: 0.8rem; color: var(--muted); margin-right: 0.3rem; font-weight: 500; }
-      button.chip {
-        font: inherit; font-size: 0.85rem; padding: 0.3rem 0.75rem;
-        background: var(--bg); color: var(--muted);
-        border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
-      }
-      button.chip:hover { color: var(--fg); border-color: var(--faint); }
-      button.chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
-      button.chip:focus { outline: none; }
-      button.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .block { padding-top: clamp(4.5rem, 9vw, 8rem); }
+      .head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0.75rem 2rem; align-items: baseline; margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
+      .head h2, .ask h2 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.05; letter-spacing: -0.035em; }
+      .head p { margin: 0; color: var(--quiet); max-width: 34rem; }
+      @media (max-width: 52rem) { .head { grid-template-columns: minmax(0, 1fr); } }
 
-      #caption { margin: 0 0 1rem; font-size: 0.9rem; color: var(--muted); max-width: 80ch; }
-      #caption b { color: var(--fg); font-weight: 600; }
+      .cards { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+      .card { container-type: inline-size; grid-column: span 5; display: flex; flex-direction: column; padding: clamp(1.25rem, 2.4vw, 1.75rem); border-radius: 14px; background: var(--tone); }
+      .card.wide { grid-column: span 7; }
+      .card.half { grid-column: span 6; }
+      @media (max-width: 58rem) { .card, .card.wide, .card.half { grid-column: 1 / -1; } }
+      .card h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
+      .card > p { margin: 0.4rem 0 1.5rem; color: var(--soft); max-width: 46ch; }
+      .shot { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 8px; background: var(--sheet); font-size: 0.9375rem; line-height: 1.55; }
+      .shot > div { padding: 0.9rem 1.15rem 1.1rem; min-width: 0; }
+      .shot > div + div { border-top: 1px solid var(--line); }
+      @container (min-width: 27rem) {
+        .shot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .shot > div + div { border-top: 0; border-left: 1px solid var(--line); }
+      }
+      .shot > div > span { display: block; margin-bottom: 0.45rem; font-size: 0.8125rem; color: var(--quiet); }
+      .shot > div + div > span { color: var(--accent); }
+      .shot p { margin: 0; }
+      .shot ol { margin: 0; padding-left: 1.25rem; }
+      .shot small { display: block; margin-top: 0.4rem; color: var(--bad); font-size: 0.8125rem; }
+      .shot pre { margin: 0.25rem 0 0; font-size: 0.8125rem; line-height: 1.6; }
+      .shot table { width: 100%; border-collapse: collapse; }
+      .shot td, .shot th { padding: 0.25rem 0.6rem; border: 1px solid var(--line); text-align: left; font-weight: 400; }
+      .shot th { font-weight: 600; }
+      .shot .r { text-align: right; }
+      .shot .eq { font-size: 1.1rem; padding-block: 0.35rem; }
+      .shot .tex { margin-top: 0.4rem; font-family: var(--mono); font-size: 0.75rem; color: var(--quiet); overflow-wrap: anywhere; }
 
-      .grid { display: grid; gap: 1.1rem; grid-template-columns: 1fr 1fr; align-items: start; }
-      @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+      .add { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); border-radius: 14px; background: var(--mint); overflow: hidden; }
+      .add > pre { margin: clamp(1.25rem, 2.4vw, 1.75rem); padding: 1.75rem; border-radius: 8px; background: var(--sheet); overflow-x: auto; line-height: 1.8; }
+      .add mark { background: none; color: var(--accent); font-weight: 600; }
+      .add > div { align-self: center; padding: clamp(1.25rem, 2.4vw, 2rem); padding-left: 0.5rem; }
+      .add ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0 1.25rem; padding: 0; list-style: none; }
+      .add li a { display: block; padding: 0.3rem 0.7rem; border-radius: 6px; background: var(--sheet); font-size: 0.9375rem; text-decoration: none; }
+      .add li a:hover { background: var(--accent); color: var(--on-accent); }
+      .add p { margin: 0; font-size: 0.9375rem; color: var(--soft); }
+      @media (max-width: 58rem) { .add { grid-template-columns: minmax(0, 1fr); } .add > div { padding: 0 1.25rem 1.5rem; } }
 
-      .pane { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--soft); }
-      .pane.before { border-color: color-mix(in srgb, var(--bad) 28%, var(--line)); }
-      .pane.after { border-color: color-mix(in srgb, var(--accent) 34%, var(--line)); }
-      .pane > .head {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
-        padding: 0.6rem 0.85rem; background: var(--raised); border-bottom: 1px solid var(--line);
-      }
-      .title { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 600; }
-      .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-      .before .dot { background: var(--bad); }
-      .after .dot { background: var(--accent); }
-      .sub { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
-      .tabs { display: flex; gap: 0.15rem; flex: none; }
-      button.tab {
-        font: inherit; font-size: 0.75rem; padding: 0.18rem 0.55rem;
-        background: transparent; color: var(--muted);
-        border: 1px solid transparent; border-radius: 6px; cursor: pointer;
-      }
-      button.tab[aria-selected='true'] { background: var(--bg); border-color: var(--line); color: var(--fg); }
+      .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1rem; }
+      .use { display: flex; flex-direction: column; padding: clamp(1.25rem, 2.4vw, 1.75rem); border-radius: 14px; background: var(--tone); text-decoration: none; }
+      .use:hover { color: var(--ink); }
+      .use h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
+      .use p { margin: 0.4rem 0 1.25rem; color: var(--soft); }
+      .use pre { margin: auto 0 1rem; padding: 0.9rem 1.1rem; border-radius: 8px; background: var(--sheet); font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .use span { font-weight: 500; font-size: 0.9375rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+      .use:hover span { color: var(--accent); }
 
-      .panel { height: 360px; overflow: auto; }
-      .panel[hidden] { display: none; }
-      .doc { padding: 1.3rem 1.4rem; background: var(--bg); min-height: 100%; }
-      .doc.raw { font-family: Calibri, Carlito, "Segoe UI", sans-serif; }
-      .doc[data-theme='dark'] { background: #0b0b0e; color: #e4e4e7; }
-      .doc img { max-width: 100%; }
-      /* Word points images at the writer's own disk. Left unstyled these render
-         as a neat empty box, which reads as content rather than a dead link. */
-      .doc.raw img:not([src^='http']):not([src^='data:']) {
-        display: block; min-width: 180px; min-height: 90px;
-        border: 2px dashed var(--bad); border-radius: 8px;
-        background: color-mix(in srgb, var(--bad) 7%, transparent);
-        position: relative;
-      }
-      .doc.raw img:not([src^='http']):not([src^='data:'])::after {
-        content: 'broken link — file:// on the writer\'s computer';
-        position: absolute; inset: 0; display: flex;
-        align-items: center; justify-content: center; text-align: center;
-        padding: 0 .6rem; font-size: .78rem; color: var(--bad);
-        font-family: ui-sans-serif, system-ui, sans-serif;
-      }
-      textarea.panel {
-        display: block; width: 100%; padding: 0.9rem; resize: vertical;
-        background: var(--bg); color: var(--fg); border: 0; outline: none;
-        font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
-        tab-size: 2;
-      }
-      textarea.panel:focus { box-shadow: inset 0 0 0 2px var(--accent); }
-      pre.panel {
-        margin: 0; padding: 0.9rem; background: var(--bg);
-        white-space: pre-wrap; word-break: break-word;
-        font: 12px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
+      .sheet th i { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.7rem; border-radius: 3px; background: var(--deep); }
+      .tag { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 5px; font-size: 0.9375rem; }
+      .tag.yes { background: var(--green); color: var(--yes); }
+      .tag.no { background: var(--rose); color: var(--no); }
+      .tag.wait { background: var(--tint); color: var(--quiet); }
+      .after { margin-top: 1.25rem; color: var(--quiet); }
 
-      .tiptap { outline: none; min-height: 100%; }
-      .tiptap p { margin: 0 0 0.7em; }
-      .tiptap p:last-child { margin-bottom: 0; }
-      .tiptap [data-type='inline-math'],
-      .tiptap [data-type='block-math'] { cursor: pointer; border-radius: 4px; padding: 0 2px; }
-      .tiptap [data-type='inline-math']:hover,
-      .tiptap [data-type='block-math']:hover { background: var(--accent-soft); outline: 1px solid var(--accent); }
-      #loading { color: var(--muted); font-size: 0.9rem; }
+      .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 2.5rem; margin: 0; }
+      .limits dt { padding-top: 1rem; border-top: 1px solid var(--ink); font-weight: 600; font-size: 1.125rem; }
+      .limits dd { margin: 0.4rem 0 0; color: var(--quiet); }
+      .ask { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem 2rem; padding-bottom: clamp(4.5rem, 9vw, 8rem); }
+      @media (max-width: 52rem) { .ask { grid-template-columns: minmax(0, 1fr); } }
+      .sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 1rem; }
+      .stage { height: 22rem; }
+      .page-doc, .sheets textarea, .sheets pre { height: 22rem; padding: 1.25rem; font-size: 1rem; }
+      .sheets textarea, .sheets pre.html { font-size: 0.8125rem; }
+      @media (max-width: 70rem) {
+        .sheets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .from { grid-column: 1 / -1; }
+        .from .stage { height: auto; }
+        .from .say { min-height: 0; }
+      }
+      @media (max-width: 44rem) {
+        .sheets { grid-template-columns: minmax(0, 1fr); }
+        .page-doc { height: auto; min-height: 10rem; max-height: 22rem; }
+      }
+      .sheets .page-doc pre { height: auto; padding: 0.75rem 1rem; border: 0; font-size: 0.8125rem; line-height: 1.6; }
+      .sheets .page-doc pre code { font-size: inherit; }
+      .say p { margin: 0; }
+      .say a, .link { text-decoration-color: currentColor; }
+      .copy { margin-bottom: 0.5rem; padding: 0.5rem 0.75rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent); font: 500 0.9375rem/1.5 var(--sans); cursor: pointer; }
+      .copy:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+      .copy:active { transform: scale(0.98); }
+      .copy kbd { border-color: transparent; background: color-mix(in srgb, var(--on-accent) 20%, transparent); color: inherit; }
+      .copy kbd:first-of-type { margin-left: 0.5rem; }
+      kbd { display: inline-block; min-width: 1.5rem; margin-left: 0.25rem; padding: 0 0.375rem; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); font: 500 0.8125rem/1.5rem var(--sans); text-align: center; }
+      .under { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; border-top: 0; padding-top: 0; }
 
-      #mathbar {
-        display: flex; align-items: center; gap: 0.6rem;
-        margin-top: 1rem; padding: 0.7rem 0.95rem;
-        background: var(--accent-soft);
-        border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
-        border-radius: var(--radius);
-      }
-      #mathbar[hidden] { display: none; }
-      #mathbar label { font-size: 0.8rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
-      #mathinput {
-        flex: 1; min-width: 0; padding: 0.35rem 0.6rem;
-        background: var(--bg); color: var(--fg);
-        border: 1px solid var(--line); border-radius: 7px;
-        font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      #mathinput:focus { outline: none; border-color: var(--accent); }
-      #mathclose {
-        font: inherit; font-size: 0.8rem; padding: 0.3rem 0.7rem; cursor: pointer;
-        background: var(--bg); color: var(--muted);
-        border: 1px solid var(--line); border-radius: 7px;
-      }
-      .stats {
-        display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-        gap: 0.9rem; margin-top: 1.1rem; padding: 1rem 1.15rem;
-        background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius);
-      }
-      .stat .k {
-        display: block; font-size: 0.74rem; text-transform: uppercase;
-        letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.15rem;
-      }
-      .stat .v { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-      .stat .v.good { color: var(--accent); }
-      .stat .v.zero { color: var(--faint); }
-
-      .note {
-        margin-top: 1.5rem; padding: 0.95rem 1.15rem;
-        background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-        border-radius: var(--radius); font-size: 0.92rem;
-      }
-
-      section.block { margin-top: 2.75rem; }
-      section.block h2 { font-size: 1rem; margin: 0 0 0.6rem; }
-      section.block p { margin: 0 0 0.8rem; color: var(--muted); max-width: 78ch; }
-      section.faq h3 { font-size: 0.95rem; font-weight: 600; margin: 1.5rem 0 0.4rem; }
-      pre.code {
-        margin: 0; padding: 1rem 1.15rem; background: var(--soft);
-        border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto;
-        font: 12.5px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
-      }
-      .example-tabs { display: flex; flex-wrap: wrap; gap: 1.25rem; border-bottom: 1px solid var(--line); }
-      .tab {
-        display: inline-flex; align-items: center; font: inherit; font-size: 0.88rem;
-        font-weight: 500; padding: 0.55rem 0.1rem; border: 0; background: none;
-        color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
-      }
-      .tab:hover { color: var(--fg); }
-      .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-      .tab:focus { outline: none; }
-      .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-      .example-panel {
-        margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius);
-        overflow: hidden; background: var(--bg);
-      }
-      #example-frame { display: block; width: 100%; height: 560px; border: 0; }
-      .example-open { margin: 0.6rem 0 0; font-size: 0.82rem; }
-      .example-direct { margin: 0.35rem 0 0; font-size: 0.82rem; color: var(--muted); }
-      .example-direct a { color: var(--muted); }
-      .example-direct a:hover { color: var(--accent); }
-      .example-open a { color: var(--muted); }
-      .example-open a:hover { color: var(--accent); }
-
-      footer {
-        margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line);
-        font-size: 0.85rem; color: var(--muted); max-width: 78ch;
-      }
-      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
-      .tiptap table { border-collapse: collapse; margin: 0.75rem 0; }
-      .tiptap th, .tiptap td { border: 1px solid #8886; padding: 4px 10px; text-align: left; }
-      .tiptap th p, .tiptap td p { margin: 0; }
-      .raw table { border-collapse: collapse; margin: 0.75rem 0; }
-      .raw th, .raw td { border: 1px solid #8886; padding: 4px 10px; text-align: left; }
+      /* The originals keep their own app's look, in both themes. */
+      .app { height: 100%; padding: 1.25rem; overflow: auto; border-radius: 6px; background: #fff; color: #1c1c1c; box-shadow: 0 1px 2px rgb(20 30 60 / 0.08), 0 8px 24px -12px rgb(20 30 60 / 0.25); font-size: 1rem; line-height: 1.5; }
+      .app p { margin: 0 0 0.75rem; max-width: none; }
+      .app ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+      .app .mid { text-align: center; }
+      .app .katex-display { margin: 0.5rem 0; }
+      .app.word { font-family: Calibri, Carlito, 'Segoe UI', sans-serif; font-size: 1.0625rem; }
+      .app.word > svg { width: 100%; max-width: 15rem; }
+      .app.docs { font-family: Arial, sans-serif; }
+      .app.libre { font-family: 'Liberation Serif', 'Times New Roman', serif; font-size: 1.125rem; }
+      .app.excel { padding: 0; font-family: Calibri, Carlito, 'Segoe UI', sans-serif; }
+      .app.excel table { width: 100%; border-collapse: collapse; }
+      .app.excel td { padding: 0.25rem 0.5rem; border: 1px solid #dcdfe3; }
+      .app.excel tr > :first-child, .app.excel tr:first-child > td { width: 2rem; background: #f3f4f5; color: #6a6f76; text-align: center; font-size: 0.875rem; }
+      .app.excel tr:first-child > td { width: auto; }
+      .app.excel tr:not(:first-child) > :last-child { text-align: right; }
+      .app .prompt { width: fit-content; margin: 0 0 1rem auto; padding: 0.5rem 0.875rem; border-radius: 16px; background: #f1f1f1; }
+      .app.claude { background: #faf9f5; font-family: Georgia, serif; }
+      .app.claude .prompt { background: #eeebe1; font-family: var(--sans); }
+      .app.gemini .prompt { background: #e9eef6; }
+      .app.chatgpt table { width: 100%; margin: 0 0 0.75rem; border-collapse: collapse; font-size: 0.9375rem; }
+      .app.chatgpt th, .app.chatgpt td { padding: 0.375rem 0.75rem 0.375rem 0; border-bottom: 1px solid #e3e3e3; text-align: left; }
+      .app .box { margin: 0 0 0.75rem; padding: 0.75rem 1rem; border-radius: 12px; background: #f0f4f9; }
+      .app .box p { display: flex; justify-content: space-between; margin: 0 0 0.5rem; font-size: 0.875rem; color: #444746; }
+      .app .box svg { width: 1rem; }
+      .app .box pre { height: auto; margin: 0; padding: 0; border: 0; background: none; font-size: 0.8125rem; line-height: 1.6; }
+      .app .box b { font-weight: 400; color: #8430ce; }
+      .app.own { display: grid; place-content: center; background: none; box-shadow: none; border: 1px dashed var(--quiet); color: var(--ink); text-align: center; }
+      .app.own[hidden] { display: none; }
+      .maker { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); margin-bottom: clamp(4rem, 8vw, 7rem); border-radius: 14px; overflow: hidden; background: #155d45; color: #fff; text-decoration: none; }
+      .maker:hover { color: #fff; }
+      .maker > div { align-self: center; padding: clamp(1.5rem, 4vw, 3rem); }
+      .maker h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.08; letter-spacing: -0.03em; }
+      .maker p { margin: 1rem 0 1.5rem; color: #d5e8de; }
+      .maker span { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+      .maker:hover span { text-decoration-thickness: 2px; }
+      .maker img { display: block; width: 100%; height: 100%; min-height: 20rem; object-fit: cover; object-position: left center; }
+      @media (max-width: 52rem) { .maker { grid-template-columns: minmax(0, 1fr); } .maker img { min-height: 0; height: auto; } }
     </style>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Rifat Hossain"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"name":"wordpaste","url":"https://smrifat1411.github.io/wordpaste/","downloadUrl":"https://www.npmjs.com/package/wordpaste","codeRepository":"https://github.com/smrifat1411/wordpaste","description":"Clean Microsoft Word clipboard HTML on paste and keep the equations editable. Converts Word OMML and MathML to LaTeX. Zero dependencies, works with Tiptap, Lexical, ProseMirror or plain contenteditable."}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Rifat Hossain"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"name":"wordpaste","url":"https://smrifat1411.github.io/wordpaste/","downloadUrl":"https://www.npmjs.com/package/wordpaste","codeRepository":"https://github.com/smrifat1411/wordpaste","description":"Cleans what people paste into a web editor from Word, Google Docs, Excel, ChatGPT and more. Lists, tables and equations stay editable. Zero dependencies; works with Tiptap, ProseMirror, Lexical, Quill, TinyMCE, CKEditor or plain contenteditable."}</script>
   </head>
   <body>
+    <header class="wrap top">
+      <a class="name" href="./">wordpaste</a>
+      <nav aria-label="Main">
+        <a href="./guide.html">Guide</a>
+        <a href="./omml-to-latex.html">OMML to LaTeX</a>
+        <a href="https://www.npmjs.com/package/wordpaste">npm</a>
+        <a href="https://github.com/smrifat1411/wordpaste">GitHub</a>
+      </nav>
+    </header>
+
     <main>
-      <span class="eyebrow">MIT · zero dependencies · 6.3 kB</span>
-      <h1>Paste from Word without the mess</h1>
-      <p class="lede">
-        Word's clipboard HTML is full of invisible styling, dead image links, and
-        equations flattened into screenshots. <b>wordpaste cleans all of it —
-        and keeps the equations editable.</b>
-      </p>
-      <p class="hero-links">
-        <a class="btn primary" href="https://www.npmjs.com/package/wordpaste" target="_blank" rel="noopener"><code>npm i wordpaste</code></a>
-        <a class="btn" href="https://www.npmjs.com/package/wordpaste" target="_blank" rel="noopener">npm ↗</a>
-        <a class="btn" href="https://github.com/smrifat1411/wordpaste" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://github.com/smrifat1411/wordpaste#readme" target="_blank" rel="noopener">Docs</a>
-        <a class="btn" href="./omml-to-latex.html">OMML → LaTeX</a>
-      </p>
+      <section class="wrap hero">
+        <h1>Paste from anywhere.<br />It comes out right.</h1>
+        <p>
+          wordpaste is one function that cleans up whatever your users paste into
+          your editor. Lists stay lists, tables stay tables, and equations stay
+          editable.
+        </p>
+        <div class="do">
+          <a class="button" href="./guide.html">Read the guide</a>
+          <button class="install" type="button" id="install"><code>npm install wordpaste</code><span aria-live="polite">Copy</span></button>
+        </div>
+      </section>
 
-      <div class="toolbar">
-        <span class="label">Sample:</span>
-        <button class="chip" data-sample="equation">Word · equation</button>
-        <button class="chip" data-sample="document">Word · text + image</button>
-        <button class="chip" data-sample="mathml">LibreOffice · MathML</button>
-        <button class="chip" data-sample="docs">Google Docs · dark theme</button>
-        <button class="chip" data-sample="chatgpt">ChatGPT</button>
-        <button class="chip" data-sample="claude">Claude · DeepSeek</button>
-        <button class="chip" id="reset" title="Reload the current sample">Reset</button>
-      </div>
-
-      <p id="caption"></p>
-
-      <div class="grid">
-        <section class="pane before">
-          <div class="head">
-            <span class="title">
-              <span class="dot"></span>Without wordpaste
-              <span class="sub">what a typical editor keeps</span>
-            </span>
-            <div class="tabs" role="tablist">
-              <button class="tab" data-panel="beforeDoc" role="tab" aria-selected="true">Result</button>
-              <button class="tab" data-panel="beforeSrc" role="tab" aria-selected="false">Edit HTML</button>
+      <section class="wrap" aria-label="Live demo">
+        <div class="demo blue" id="demo"><div>
+          <div class="pick" role="group" aria-label="Copied from">
+            <span class="quiet">Copied from</span>
+            <button type="button" data-sample="word" aria-pressed="false">Word</button>
+            <button type="button" data-sample="docs" aria-pressed="false">Google Docs</button>
+            <button type="button" data-sample="excel" aria-pressed="false">Excel</button>
+            <button type="button" data-sample="chatgpt" aria-pressed="false">ChatGPT</button>
+            <button type="button" data-sample="claude" aria-pressed="false">Claude</button>
+            <button type="button" data-sample="gemini" aria-pressed="false">Gemini</button>
+            <button type="button" data-sample="libre" aria-pressed="false">LibreOffice</button>
+          </div>
+          <div class="sheets">
+            <div class="from">
+              <h2 id="originName">In Word</h2>
+              <div class="stage">
+                <div class="app word" data-original="word" hidden><p class="mid"><b>Physics, model test 4</b></p><ol><li>Write the formula for <i>average speed</i>.</li><li>Find the head loss: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.499em;vertical-align:-0.4811em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0179em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight" style="margin-right:0.03588em;">g</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">D</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">L</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">V</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></li><li>Label the diagram.</li></ol><svg viewBox="0 0 230 84" role="img" aria-label="A pipe of length L and diameter D"><g fill="none" stroke="#33445c" stroke-width="1.5"><path d="M24 22H196M24 58H196" /><ellipse cx="24" cy="40" rx="8" ry="18" fill="#dbe7f8" /><path d="M196 22a8 18 0 0 1 0 36" /><path d="M58 40h44m-7-5 7 5-7 5" stroke="#2b6cb0" /><path d="M24 74H196M24 70v8M196 70v8M214 22v36M210 22h8M210 58h8" stroke-width="1" /></g><g fill="#33445c" font-size="12" font-style="italic" font-family="Cambria, serif"><text x="106" y="70">L</text><text x="219" y="44">D</text><text x="108" y="44" fill="#2b6cb0">V</text></g></svg></div>
+                <div class="app docs" data-original="docs" hidden><p><b>Question 4</b></p><p>State the <i>continuity equation</i> and define each term.</p><p>Water is written H<sub>2</sub>O.</p></div>
+                <div class="app excel" data-original="excel" hidden><table><tr><td></td><td>A</td><td>B</td><td>C</td></tr><tr><td>1</td><td><b>Fee</b></td><td><b>Month</b></td><td><b>Amount</b></td></tr><tr><td>2</td><td>Tuition</td><td><i>October</i></td><td>2,500</td></tr><tr><td>3</td><td>Lab</td><td><i>October</i></td><td>400</td></tr><tr><td>4</td><td colspan="2"><b>Total</b></td><td><b>2,900</b></td></tr></table></div>
+                <div class="app chatgpt" data-original="chatgpt" hidden><p class="prompt">What is average speed?</p><p>Average speed is <b>distance over time</b>: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2251em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p><table><thead><tr><th>Trip</th><th>Distance</th><th>Time</th></tr></thead><tbody><tr><td>Bus</td><td>80 km</td><td>2 h</td></tr><tr><td>Train</td><td>180 km</td><td>2 h</td></tr></tbody></table><p>Over both trips, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2484em;vertical-align:-0.4033em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mbin mtight">+</span><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">80</span><span class="mbin mtight">+</span><span class="mord mtight">180</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4033em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">65</span></span></span></span> km/h.</p></div>
+                <div class="app claude" data-original="claude" hidden><p class="prompt">Where does the quadratic formula come from?</p><p>Start with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> and complete the square:</p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.604em;vertical-align:-0.95em;"></span><span class="minner"><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">a</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.654em;"><span style="top:-3.9029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1771em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span><span class="mord mathnormal">a</span><span class="mord mathnormal">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span><p>Then take the square root of both sides:</p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2764em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5904em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">a</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">±</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9134em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span><span class="mord mathnormal">a</span><span class="mord mathnormal">c</span></span></span><span style="top:-2.8734em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1266em;"><span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+                <div class="app gemini" data-original="gemini" hidden><p class="prompt">Which students still owe a fee?</p><p>This finds every student who still owes a fee:</p><div class="box"><p>SQL <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.5h8v8h-8zM10.5 5.5v-3h-8v8h3" fill="none" stroke="currentColor" stroke-width="1.2" /></svg></p><pre><b>SELECT</b> name, amount
+<b>FROM</b> fees
+<b>WHERE</b> paid_on <b>IS NULL</b>
+<b>ORDER BY</b> amount <b>DESC</b>;</pre></div><p>Add <code>LIMIT 10</code> to see only the largest.</p></div>
+                <div class="app libre" data-original="libre" hidden><p>The roots of a quadratic:</p><p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3845em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0395em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">a</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">b</span><span class="mbin mtight">±</span><span class="mord sqrt mtight"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9221em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mtight" style="padding-left:0.833em;"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">4</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">c</span></span></span><span style="top:-2.8821em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail mtight" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1179em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p></div>
+                <div class="app own" data-original="own" hidden><p>Your document stays in your browser. Compare the two pages to see what changed.</p></div>
+              </div>
+              <div class="say">
+                <button class="copy" type="button" id="copy">Copy this <kbd class="mod">Ctrl</kbd><kbd>C</kbd></button>
+                <p id="copied" aria-live="polite"></p>
+                <span data-real="word" hidden><a href="./samples/physics-test.docx" download>Download this .docx</a> and copy from Word</span>
+                <span data-real="docs" hidden><a href="./samples/question.docx" download>Download this .docx</a> and open it in Google Docs</span>
+                <span data-real="excel" hidden><a href="./samples/fees.xlsx" download>Download this .xlsx</a> and copy from Excel</span>
+                <span data-real="chatgpt" hidden><a href="https://chatgpt.com/?q=What%20is%20average%20speed%3F%20Give%20the%20formula%2C%20a%20small%20table%20with%20two%20trips%2C%20and%20the%20average%20over%20both%20trips." target="_blank" rel="noopener">Ask ChatGPT this</a> and copy its answer</span>
+                <span data-real="claude" hidden><a href="https://claude.ai/new?q=Where%20does%20the%20quadratic%20formula%20come%20from%3F%20Show%20each%20step." target="_blank" rel="noopener">Ask Claude this</a> and copy its answer</span>
+                <span data-real="gemini" hidden><a href="https://gemini.google.com/app" target="_blank" rel="noopener">Ask Gemini for some code</a> and copy it</span>
+                <span data-real="libre" hidden></span>
+              </div>
+            </div>
+            <div>
+              <h2>Pasted without wordpaste</h2>
+              <div id="beforeDoc" class="page-doc" tabindex="0" aria-label="Paste without wordpaste"></div>
+              <textarea id="beforeSrc" spellcheck="false" aria-label="Clipboard HTML, editable" hidden></textarea>
+              <p class="say" id="beforeNote"></p>
+            </div>
+            <div>
+              <h2>Pasted with wordpaste</h2>
+              <div id="afterDoc" class="page-doc"></div>
+              <pre id="afterSrc" class="html" hidden></pre>
+              <p class="say" id="afterNote"></p>
             </div>
           </div>
-          <div id="beforeDoc" class="panel doc raw"></div>
-          <textarea id="beforeSrc" class="panel" spellcheck="false" hidden
-            aria-label="Clipboard HTML — editable"></textarea>
-        </section>
-
-        <section class="pane after">
-          <div class="head">
-            <span class="title">
-              <span class="dot"></span>With wordpaste
-              <span class="sub">a real editor — click an equation</span>
-            </span>
-            <div class="tabs" role="tablist">
-              <button class="tab" data-panel="afterDoc" role="tab" aria-selected="true">Editor</button>
-              <button class="tab" data-panel="afterSrc" role="tab" aria-selected="false">Clean HTML</button>
-            </div>
+          <div id="mathbar" hidden>
+            <label for="mathinput">Edit the equation</label>
+            <input id="mathinput" spellcheck="false" />
+            <button class="link" type="button" id="mathclose">Done</button>
           </div>
-          <div id="afterDoc" class="panel doc"><p id="loading">Loading the editor…</p></div>
-          <pre id="afterSrc" class="panel" hidden></pre>
+          <p class="under">
+            <span>Try your own: copy anything, click a page above and press <kbd class="mod">Ctrl</kbd><kbd>V</kbd></span>
+            <button class="link" type="button" id="source" aria-pressed="false">Show the HTML</button>
+          </p>
+        </div></div>
+      </section>
+
+      <div class="wrap">
+        <section class="block">
+          <header class="head">
+            <h2>What it fixes</h2>
+            <p>Every app writes its own kind of HTML to the clipboard. These are the six things that go wrong, and what your users get instead.</p>
+          </header>
+          <div class="cards">
+            <article class="card blue wide">
+              <h3>Lists stay lists</h3>
+              <p>Word sends a list as paragraphs with the numbers typed in. You get a real list back, nested, with the same numbering.</p>
+              <div class="shot">
+                <div><span>Before</span><p>1.&nbsp;&nbsp;&nbsp;Measure the pipe</p><p>a.&nbsp;&nbsp;&nbsp;Length</p><p>b.&nbsp;&nbsp;&nbsp;Width</p><p>2.&nbsp;&nbsp;&nbsp;Read the chart</p></div>
+                <div><span>After</span><ol><li>Measure the pipe<ol type="a"><li>Length</li><li>Width</li></ol></li><li>Read the chart</li></ol></div>
+              </div>
+            </article>
+            <article class="card rose">
+              <h3>Text matches your page</h3>
+              <p>Bold, italic and links stay. Colours, fonts and sizes go.</p>
+              <div class="shot">
+                <div><span>Before</span><p style="font: 1.2rem/1.3 'Times New Roman', serif; color: #1f4fa3; background: #fff27a; display: inline">Read <b>chapter 4</b> by <i>Sunday</i>.</p></div>
+                <div><span>After</span><p>Read <b>chapter 4</b> by <i>Sunday</i>.</p></div>
+              </div>
+            </article>
+            <article class="card sand">
+              <h3>No leftovers</h3>
+              <p>Hidden text, review comments and tracked deletions are removed.</p>
+              <div class="shot">
+                <div><span>Before</span><p>The exam is on <s style="color: #b3372b">Monday</s> <u style="color: #b3372b">Tuesday</u>. <small>[MR1] Check the date</small></p></div>
+                <div><span>After</span><p>The exam is on Tuesday.</p></div>
+              </div>
+            </article>
+            <article class="card lilac wide">
+              <h3>Equations stay editable</h3>
+              <p>They arrive as a picture or as loose characters. They leave as LaTeX that people can click and change.</p>
+              <div class="shot">
+                <div><span>Before</span><p>x=−b±b2−4ac2a</p></div>
+                <div><span>After</span><p class="eq"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3845em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0395em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">a</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">b</span><span class="mbin mtight">±</span><span class="mord sqrt mtight"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9221em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mtight" style="padding-left:0.833em;"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">4</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">c</span></span></span><span style="top:-2.8821em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail mtight" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1179em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p><p class="tex">x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}</p></div>
+              </div>
+            </article>
+            <article class="card green half">
+              <h3>Tables keep their formatting</h3>
+              <p>Merged cells, bold and alignment stay, even when Excel hides them in a stylesheet.</p>
+              <div class="shot">
+                <div><span>Before</span><table><tr><td>Fee</td><td>Amount</td></tr><tr><td>Tuition</td><td>2,500</td></tr><tr><td>Total</td><td>2,500</td></tr></table></div>
+                <div><span>After</span><table><tr><th>Fee</th><th class="r">Amount</th></tr><tr><td>Tuition</td><td class="r">2,500</td></tr><tr><th>Total</th><th class="r">2,500</th></tr></table></div>
+              </div>
+            </article>
+            <article class="card sky half">
+              <h3>Code is only code</h3>
+              <p>AI chats add a language label and a Copy button to the paste. Both are removed.</p>
+              <div class="shot">
+                <div><span>Before</span><p>SQL</p><p>Copy code</p><pre>SELECT name
+FROM fees;</pre></div>
+                <div><span>After</span><pre>SELECT name
+FROM fees;</pre></div>
+              </div>
+            </article>
+          </div>
         </section>
-      </div>
 
-      <div id="mathbar" hidden>
-        <label for="mathinput">Equation (LaTeX)</label>
-        <input id="mathinput" spellcheck="false" />
-        <button id="mathclose" type="button">close</button>
-      </div>
-
-      <div class="stats" id="stats"></div>
-
-      <p class="note">
-        <b>Both panels are live.</b> The right one is a real Tiptap editor —
-        click any equation to change it, or paste straight from Word. The left
-        one's <b>Edit HTML</b> tab lets you change the clipboard HTML by hand and
-        watch the result update. Everything runs in your browser; nothing is
-        uploaded.
-      </p>
-
-      <section class="block">
-        <h2>The code doing it</h2>
-        <p>That is the whole integration. The same one line works in raw ProseMirror, because they share the prop.</p>
-        <pre class="code"><code>import { Editor } from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
-import { transformPastedHTML } from 'wordpaste';
+        <section class="block">
+          <header class="head">
+            <h2>Add one line</h2>
+            <p>Every editor has one place where a paste comes in. The function goes there. You keep your editor, your toolbar and your content.</p>
+          </header>
+          <div class="add">
+            <pre><code>import { transformPastedHTML } from 'wordpaste';
 
 new Editor({
-  element,
   extensions: [StarterKit],
-  editorProps: { transformPastedHTML },
+  <mark>editorProps: { transformPastedHTML },</mark>
 });</code></pre>
-      </section>
+            <div>
+              <h3>This is Tiptap. Pick yours for the exact code.</h3>
+              <ul>
+              <li><a href="./guide.html#tiptap">Tiptap</a></li>
+              <li><a href="./guide.html#prosemirror">ProseMirror</a></li>
+              <li><a href="./guide.html#react-vue">React</a></li>
+              <li><a href="./guide.html#react-vue">Next.js</a></li>
+              <li><a href="./guide.html#react-vue">Vue</a></li>
+              <li><a href="./guide.html#lexical">Lexical</a></li>
+              <li><a href="./guide.html#quill">Quill</a></li>
+              <li><a href="./guide.html#tinymce">TinyMCE</a></li>
+              <li><a href="./guide.html#ckeditor">CKEditor 5</a></li>
+              <li><a href="./guide.html#froala">Froala</a></li>
+              <li><a href="./guide.html#plate">Plate</a></li>
+              <li><a href="./guide.html#blocknote">BlockNote</a></li>
+              <li><a href="./guide.html#milkdown">Milkdown</a></li>
+              <li><a href="./guide.html#trix">Trix</a></li>
+              <li><a href="./guide.html#vanilla">No library</a></li>
+              </ul>
+              <p>6.3 kB gzipped, no dependencies, TypeScript types included.</p>
+            </div>
+          </div>
+        </section>
 
-      <section class="block" id="examples">
-        <h2>Runnable examples</h2>
-        <p>Single HTML files — no install, no build. Click one to load it below.</p>
-        <div class="example-tabs" role="tablist" aria-label="Runnable examples">
-          <button class="tab active" role="tab" aria-selected="true" data-example="tiptap"><span class="btn-icon"><img src="./icons/tiptap.png" alt="" width="14" height="14"></span>Tiptap</button>
-          <button class="tab" role="tab" aria-selected="false" data-example="react"><span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="#61DAFB"><path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.292v-.003zm-6.44.06c1.02 0 2.518.812 4.11 2.293-.686.72-1.37 1.537-2.02 2.437-1.106.117-2.155.298-3.117.535-.107-.49-.194-.968-.253-1.42-.226-1.87.06-3.322.73-3.71.15-.08.33-.116.55-.117zm1.615 4.428a30 30 0 0 1 3.33 0 31 31 0 0 1-1.665 2.998zm-3.53.25c.475.937 1.05 1.982 1.727 3.1a29 29 0 0 0-2.66-.797 30 30 0 0 1 .93-2.303zm10.615.008c.34.789.62 1.554.836 2.298a28 28 0 0 0-2.674.807 32 32 0 0 0 1.838-3.105zM12 8.1c.74 0 1.488.034 2.234.093.398.558.79 1.14 1.17 1.746a30 30 0 0 1 1.086 1.87 25 25 0 0 1-1.083 1.877c-.383.61-.774 1.19-1.17 1.746a29 29 0 0 1-4.443.003 27 27 0 0 1-1.166-1.74 25 25 0 0 1-1.08-1.876 30 30 0 0 1 1.077-1.875c.384-.61.775-1.19 1.17-1.746a30 30 0 0 1 2.24-.096zm-3.05.375c-.38 1.09-.686 2.132-.908 3.108a30 30 0 0 1-.933-2.318 28 28 0 0 1 1.84-.79zm6.1.001c.62.208 1.253.44 1.847.792-.184.792-.472 1.61-.836 2.377a30 30 0 0 1-.98-3.17zm2.958-.24l-.006-.002c1.043-.226 2.02-.35 2.815-.35.87 0 1.42.15 1.686.34.36.26.55.86.35 1.884-.144.734-.523 1.578-1.06 2.478a28 28 0 0 0-2.516-.85c-.394-.99-.83-1.907-1.27-2.75v.006-.756zm-15.02.354c.264-.19.814-.34 1.684-.34.796 0 1.774.125 2.816.35-.44.845-.88 1.766-1.274 2.76a29 29 0 0 0-2.516.852c-.537-.9-.916-1.744-1.06-2.478-.2-1.025-.01-1.626.35-1.884.006.116.006-.11 0-.26zm12.71 8.373c-.2.784-.516 1.583-.897 2.36-1.043.225-2.02.35-2.815.35-.87 0-1.42-.15-1.686-.34-.36-.26-.55-.86-.35-1.884.144-.734.523-1.578 1.06-2.478.83.286 1.686.49 2.516.85.394.99.83 1.907 1.272 2.75l-.1-.008-.001-.6zm-14.44.008l-.1.006c.44-.845.88-1.766 1.274-2.76.83-.36 1.686-.564 2.516-.85.537.9.916 1.744 1.06 2.478.2 1.025.01 1.626-.35 1.884-.264.19-.814.34-1.684.34-.796 0-1.774-.125-2.816-.35v-.748z"/></svg></span>React</button>
-          <button class="tab" role="tab" aria-selected="false" data-example="vue"><span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="#4FC08D"><path d="M24,1.61H14.06L12,5.16,9.94,1.61H0L12,22.39ZM12,14.08,5.16,2.23H9.59L12,6.41l2.41-4.18h4.43Z"/></svg></span>Vue</button>
-          <button class="tab" role="tab" aria-selected="false" data-example="prosemirror"><span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M22.47 10.47c0 2.831-1.123 5.4-2.948 7.284.659 1.65 1.139 3.287 2.179 6.246-2.687-1.972-4.4-2.744-5.883-3.546h.001c-1.008-.545-1.917-1.106-2.946-2.07-1.02-.954-2.193-2.225-2.787-3.393 1.45 3.263 4.86 5.53 4.86 5.53l.003-.001A10.5 10.5 0 0 1 12 20.94c-5.783 0-10.47-4.688-10.47-10.47S6.217 0 12 0s10.47 4.688 10.47 10.47M12 1.53a8.94 8.94 0 0 0-8.941 8.94 8.94 8.94 0 0 0 7.517 8.827 6.5 6.5 0 0 1-1.532-.748c-3.131-2.145-2.67-6.929-2.66-9.71.011-2.916 2.629-4.702 5.123-4.65 2.987.05 5.153 2.216 4.917 5.122a49 49 0 0 0-.143 2.49c.337.352.659.78.954 1.308a48 48 0 0 1 1.619 3.103A8.941 8.941 0 0 0 12 1.53m.39 10.224c4.065-.01 4.024-5.071 1.653-5.092-1.047-.02-1.54.934-1.54.934s-.41-1.19-1.848-1.18c-3.08.02-2.956 5.348 1.735 5.338m.164-2.207c1.109 0 .206 1.53-.061 2.145-.185-.862-1.047-2.145.061-2.145m-.626-.483c0 .585-.472 1.047-1.047 1.047a1.045 1.045 0 0 1-1.047-1.047c0-.585.472-1.047 1.047-1.047.585 0 1.047.472 1.047 1.047m2.987-.01c0 .585-.41 1.047-.903 1.047-.503 0-.903-.472-.903-1.047 0-.585.41-1.047.903-1.047.503 0 .903.472.903 1.047"/></svg></span>ProseMirror</button>
-          <button class="tab" role="tab" aria-selected="false" data-example="lexical"><span class="btn-icon"><svg width="14" height="14" viewBox="-5 15 130 115" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M189.512 116h-40.32v-13.776h11.256V14.192H148.52V.416h29.736v101.808h11.256V116Zm75.822-23.016c-.672 6.608-3.92 12.376-9.744 17.304-5.824 4.928-13.832 7.392-24.024 7.392-10.976 0-19.992-3.192-27.048-9.576-7.056-6.496-10.584-16.016-10.584-28.56 0-11.536 3.192-21.168 9.576-28.896 6.496-7.728 15.512-11.592 27.048-11.592 10.416 0 18.648 3.136 24.696 9.408 6.16 6.16 9.296 14 9.408 23.52 0 3.136-.336 6.496-1.008 10.08H212.75c1.008 14.112 7.728 21.168 20.16 21.168 5.824 0 9.968-1.4 12.432-4.2 2.576-2.8 4.256-5.768 5.04-8.904l14.952 2.856Zm-19.152-22.008c.448-4.48-.616-8.68-3.192-12.6-2.464-4.032-6.664-6.048-12.6-6.048-5.376 0-9.464 1.792-12.264 5.376-2.8 3.584-4.536 8.008-5.208 13.272h33.264ZM352.448 116h-36.12v-13.776h7.224l-13.608-15.456-13.44 15.456h6.384V116H269.12v-13.776h10.416l21.84-23.52-23.184-24.36h-8.568V40.568h36.792v13.776h-7.056l12.6 15.12 13.44-15.12h-6.552V40.568H350.6v13.776h-7.896l-21.672 22.68 23.352 25.2h8.064V116Zm15.006-91.056V5.12h18.312v19.824h-18.312ZM397.526 116h-40.32v-13.776h11.256V54.512h-11.928V40.568h29.736v61.656h11.256V116Zm74.591-27.048c-.784 6.72-3.752 13.216-8.904 19.488-5.152 6.16-13.44 9.24-24.864 9.24-10.752 0-19.544-3.248-26.376-9.744-6.72-6.496-10.08-15.96-10.08-28.392 0-12.208 3.472-22.008 10.416-29.4 7.056-7.392 16.24-11.088 27.552-11.088 4.48 0 8.96.56 13.44 1.68 4.48 1.12 8.904 2.968 13.272 5.544l3.024 21.168-14.448 1.512-2.52-12.432a29.58 29.58 0 0 0-13.104-3.024c-12.544 0-18.816 8.4-18.816 25.2 0 16.352 6.44 24.528 19.32 24.528 9.408 0 15.064-5.712 16.968-17.136l15.12 2.856Zm12.566-42.84c5.6-2.688 10.584-4.536 14.952-5.544s9.408-1.512 15.12-1.512c8.4 0 15.288 2.128 20.664 6.384 5.488 4.256 8.232 10.64 8.232 19.152v33.936c0 4.48 1.848 6.72 5.544 6.72 1.008 0 2.296-.224 3.864-.672l.168 9.912c-3.696 2.128-7.728 3.192-12.096 3.192-9.52 0-14.672-4.984-15.456-14.952v-.336c-2.24 3.92-5.432 7.448-9.576 10.584-4.032 3.136-9.072 4.704-15.12 4.704-5.264 0-10.472-1.568-15.624-4.704-5.04-3.248-7.56-8.848-7.56-16.8 0-9.296 3.696-15.4 11.088-18.312 7.392-3.024 15.4-4.536 24.024-4.536 2.128 0 4.312.056 6.552.168 2.24.112 4.312.28 6.216.504v-4.2c0-4.48-.784-8.512-2.352-12.096-1.568-3.584-5.488-5.376-11.76-5.376-2.352 0-4.592.168-6.72.504-2.016.336-3.976 1.008-5.88 2.016l-3.024 11.592-14.448-1.512 3.192-18.816Zm40.992 39.984v-2.688a917.892 917.892 0 0 0-5.88-.672 56.265 56.265 0 0 0-6.216-.336c-4.48 0-8.512.784-12.096 2.352-3.472 1.568-5.208 4.704-5.208 9.408 0 6.832 3.64 10.248 10.92 10.248 4.256 0 8.288-1.512 12.096-4.536 3.808-3.136 5.936-7.728 6.384-13.776ZM596.079 116h-40.32v-13.776h11.256V14.192h-11.928V.416h29.736v101.808h11.256V116Z" fill="currentColor"/><path fill="#76B6FF" d="M367 5h19v20h-19zM20 57h22v10H20V57Z"/><path d="M47 57h22v10H47V57Z" fill="currentColor"/><path d="M74 57h9v10h-9V57ZM20 73h36v10H20V73ZM61 73h22v10H61V73Z" fill="#76B6FF"/><path d="M20 89h22v10H20V89Z" fill="currentColor"/><path d="M47 89h22v10H47V89Z" fill="#76B6FF"/><path d="M74 89h9v10h-9V89Z" fill="currentColor"/><path d="M0 37h83v10H10v62h73v10H0V37ZM118 37h-15v10h5v62h-5v10h15V37Z" fill="currentColor"/><path d="M78 32V22h31v10H98v92h11v10H78v-10h10V32H78Z" fill="currentColor"/></svg></span>Lexical</button>
-          <button class="tab" role="tab" aria-selected="false" data-example="vanilla">Vanilla JavaScript</button>
-          <button class="tab" role="tab" aria-selected="false" data-example="quill">Quill</button>
-        </div>
-        <div class="example-panel">
-          <iframe id="example-frame" title="Runnable example preview" src="./examples/tiptap.html" loading="lazy"></iframe>
-        </div>
-        <p class="example-open"><a id="example-open-link" href="./examples/tiptap.html" target="_blank" rel="noopener">Open this example in its own tab ↗</a></p>
-        <!--
-          The tabs above are buttons, so a crawler has no link to follow and
-          every example except Tiptap was an orphan page — in the sitemap, but
-          unreachable and therefore unindexed. These are plain anchors on
-          purpose; they are also the quickest way for a reader to jump straight
-          to the one they use.
-        -->
-        <p class="example-direct">Open an example directly:
-          <a href="./examples/tiptap.html">Tiptap</a> ·
-          <a href="./examples/react.html">React</a> ·
-          <a href="./examples/vue.html">Vue</a> ·
-          <a href="./examples/prosemirror.html">ProseMirror</a> ·
-          <a href="./examples/lexical.html">Lexical</a> ·
-          <a href="./examples/vanilla.html">Vanilla JavaScript</a> ·
-          <a href="./examples/quill.html">Quill</a>
-        </p>
-      </section>
+        <section class="block">
+          <header class="head">
+            <h2>Four ways to use it</h2>
+            <p>The same function works in a new editor, in one you already run, and on content you saved years ago.</p>
+          </header>
+          <div class="uses">
+            <a class="use blue" href="./guide.html#tiptap">
+              <h3>You are building an editor</h3>
+              <p>Add one line and paste is done.</p>
+              <pre>editorProps: { transformPastedHTML }</pre>
+              <span>Set up Tiptap</span>
+            </a>
+            <a class="use sand" href="./guide.html#editors">
+              <h3>You already have an editor</h3>
+              <p>Put the function in its paste hook. Nothing else changes.</p>
+              <pre>args.content = transformPastedHTML(args.content)</pre>
+              <span>Find your editor</span>
+            </a>
+            <a class="use green" href="./guide.html#stored">
+              <h3>You have messy content saved</h3>
+              <p>Run the same function over the HTML in your database.</p>
+              <pre>post.html = transformPastedHTML(post.html)</pre>
+              <span>Clean stored content</span>
+            </a>
+            <a class="use lilac" href="./guide.html#docx">
+              <h3>You read Word files</h3>
+              <p>Get the equations out of a .docx as LaTeX.</p>
+              <pre>formulas.map(ommlToLatex)</pre>
+              <span>Read a .docx</span>
+            </a>
+          </div>
+        </section>
 
-      <section class="block faq">
-        <h2>The problems this solves</h2>
+        <section class="block" id="sources">
+          <header class="head">
+            <h2>Where it works</h2>
+            <p>"Not yet" means the tests use HTML written by hand or taken from the page's code, not a real copy.</p>
+          </header>
+          <table class="sheet">
+            <thead><tr><th scope="col">Copied from</th><th scope="col">Cleaned up</th><th scope="col">Equations</th><th scope="col">Real copy tested</th></tr></thead>
+            <tbody>
+                <tr><th scope="row"><i class="blue"></i>Microsoft Word</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Word 2007, Word 15</span></td></tr>
+                <tr><th scope="row"><i class="green"></i>Excel</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag yes">Excel 16</span></td></tr>
+                <tr><th scope="row"><i class="green"></i>Google Sheets</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
+                <tr><th scope="row"><i class="sky"></i>Google Docs</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag no">Copied as images</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="blue"></i>Outlook</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="sand"></i>LibreOffice Writer</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="mint"></i>ChatGPT</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
+                <tr><th scope="row"><i class="rose"></i>Claude</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
+                <tr><th scope="row"><i class="lilac"></i>Gemini</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome, code only</span></td></tr>
+                <tr><th scope="row"><i class="rose"></i>DeepSeek, Grok</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="mint"></i>Doubao, Qwen</th><td data-label="Cleaned up"><span class="tag wait">Code not checked</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="mint"></i>Kimi</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag no">Copied as characters</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+            </tbody>
+          </table>
+          <p class="after">
+            Anything not listed keeps its HTML and only loses its text colours. If one comes out wrong,
+            <a href="https://github.com/smrifat1411/wordpaste/issues">send the raw clipboard HTML</a>.
+          </p>
+        </section>
 
-        <h3>How do I stop Word formatting coming through on paste?</h3>
-        <p>
-          Intercept the paste, run the clipboard HTML through
-          <code>transformPastedHTML()</code>, insert the result. Colour,
-          highlight, font family and font size are dropped so the source
-          document's design cannot leak into your app. Bold, italic, underline,
-          super/subscript, links, lists, tables and <code>text-align</code>
-          survive.
-        </p>
+        <section class="block">
+          <header class="head">
+            <h2>What stays your job</h2>
+            <p>wordpaste only cleans the paste. These three belong to your app.</p>
+          </header>
+          <dl class="limits">
+            <div><dt>Security</dt><dd>Scripts and event handlers pass through. Tiptap, ProseMirror and Lexical drop them. Anywhere else, <a href="./guide.html#security">sanitise the output</a>.</dd></div>
+            <div><dt>Pictures</dt><dd>Word points at files on the writer's own computer, so those are removed. The real files are in the paste event, ready for your app to upload.</dd></div>
+            <div><dt>Display</dt><dd>Your editor needs its own table and maths extensions to show clean tables and LaTeX. The <a href="./guide.html#tiptap">guide</a> names them.</dd></div>
+          </dl>
+        </section>
 
-        <h3>What are all the <code>mso-</code> styles and <code>class=MsoNormal</code>?</h3>
-        <p>
-          Word writes its own private formatting language onto the clipboard —
-          hundreds of <code>mso-</code> declarations, conditional comments,
-          <code>&lt;o:p&gt;</code> tags and empty spans. None of it means
-          anything to a browser. It is stripped here.
-        </p>
-
-        <h3>Why do Word equations turn into pictures?</h3>
-        <p>
-          Word puts an equation on the clipboard twice: as a screenshot
-          <em>and</em> as real <code>&lt;m:oMath&gt;</code> markup. Editors take
-          the picture, so nobody can edit the maths again. wordpaste reads the
-          markup instead and converts OMML — and LibreOffice's MathML — to
-          LaTeX you can still change. If you are working with
-          <code>.docx</code> files rather than a paste, the converter is
-          available on its own:
-          <a href="./omml-to-latex.html">OMML to LaTeX</a>.
-        </p>
-
-        <h3>Why do Word lists paste as plain paragraphs?</h3>
-        <p>
-          Word does not send a list as a list. Every item is a
-          <code>&lt;p&gt;</code> with the bullet or number frozen into the text,
-          so reordering leaves the numbering wrong forever. wordpaste reads
-          those markers and rebuilds real <code>&lt;ul&gt;</code> and
-          <code>&lt;ol&gt;</code>, with nesting and the original
-          <code>1.</code> <code>a.</code> <code>i.</code> sequence.
-        </p>
-
-        <h3>Why does a Google Docs paste come out all bold, or unreadable on a dark theme?</h3>
-        <p>
-          Docs wraps every paste in <code>&lt;b style="font-weight:normal"&gt;</code>
-          — strip that style naively and the whole paste turns bold. It also
-          stores bold and italic as inline styles, and pastes your document's
-          text colour, which is why light text lands invisible on a light
-          editor. All three are handled. Its equations are already images on the
-          clipboard, so those cannot be recovered by anyone.
-        </p>
-
-        <h3>Does it work with Tiptap, ProseMirror, Lexical or plain contenteditable?</h3>
-        <p>
-          All of them, and Quill, React, Next.js and Vue — it is one function
-          with no framework inside it. See the
-          <a href="#examples">runnable examples above</a>. It also handles Outlook,
-          Excel, Google Sheets and LibreOffice, and leaves ordinary web HTML alone.
-        </p>
-
-        <h3>Is it a sanitiser?</h3>
-        <p>
-          No. It removes formatting junk, not dangerous markup —
-          <code>&lt;script&gt;</code>, inline event handlers and
-          <code>javascript:</code> URLs pass straight through. Inside Tiptap,
-          ProseMirror or Lexical the schema drops those anyway. If you insert
-          the output yourself with <code>innerHTML</code>, run DOMPurify first.
-        </p>
-      </section>
-
-      <footer>
-        The left panel drops tags an editor has no rule for and keeps their text
-        — the same thing ProseMirror does — which is why an unconverted equation
-        collapses into loose characters there. Samples are Word-shaped clipboard
-        HTML with real <code>mso-</code> attributes and real
-        <code>&lt;m:oMath&gt;</code> markup. —
-        <a href="https://github.com/smrifat1411/wordpaste" target="_blank" rel="noopener">MIT</a>
-        · <a href="./omml-to-latex.html">OMML to LaTeX converter</a>
-      </footer>
+        <section class="block ask">
+          <h2>Questions</h2>
+          <div>
+            <details>
+              <summary>How do I stop Word formatting coming through on paste?</summary>
+              <p>Run the clipboard HTML through <code>transformPastedHTML()</code> before your editor inserts it. Colour, highlight, fonts and sizes are dropped. Bold, italic, links, lists, tables and alignment stay.</p>
+            </details>
+            <details>
+              <summary>What are the <code>mso-</code> styles and <code>class=MsoNormal</code>?</summary>
+              <p>Word's own formatting language, written onto the clipboard as hundreds of <code>mso-</code> declarations, conditional comments and <code>&lt;o:p&gt;</code> tags. A browser has no use for any of it, and it is removed here.</p>
+            </details>
+            <details>
+              <summary>Why do Word equations turn into pictures?</summary>
+              <p>Word copies each equation twice, as a picture and as real <code>&lt;m:oMath&gt;</code> markup. Most editors take the picture. wordpaste reads the markup and gives you LaTeX.</p>
+            </details>
+            <details>
+              <summary>Why do equations from ChatGPT or Claude fall apart?</summary>
+              <p>They are drawn with KaTeX, one <code>&lt;span&gt;</code> for each symbol, and an editor keeps only the characters. ChatGPT also keeps the LaTeX in an attribute and Claude sends MathML, so wordpaste uses those.</p>
+            </details>
+            <details>
+              <summary>Why do Word lists paste as plain paragraphs?</summary>
+              <p>Because that is how Word sends them, with the bullet or number typed into the text. wordpaste reads Word's list markers and builds real <code>&lt;ul&gt;</code> and <code>&lt;ol&gt;</code> lists.</p>
+            </details>
+            <details>
+              <summary>Why does a Google Docs paste come out all bold, or unreadable on a dark theme?</summary>
+              <p>Docs wraps every paste in a <code>&lt;b&gt;</code> tag that is not meant to be bold, and writes black text colour on everything. Both are handled.</p>
+            </details>
+          </div>
+        </section>
+        <a class="maker" href="https://lectave.com">
+          <div>
+            <h2>From the maker of Lectave</h2>
+            <p>Rifat Hossain also builds Lectave, a learning management system to teach, test and run an academy.</p>
+            <span>Visit lectave.com</span>
+          </div>
+          <img src="./lectave.jpg" width="1000" height="834" loading="lazy" alt="Lectave on a laptop marking a handwritten midterm answer, and on a phone during a class test" />
+        </a>
+      </div>
     </main>
+
+    <footer class="foot">
+      <div class="wrap">
+        <span>MIT licensed. Made by <a href="https://smrifat1411.github.io/">Rifat Hossain</a>.</span>
+        <nav aria-label="Footer">
+          <a href="./guide.html">Guide</a>
+          <a href="https://github.com/smrifat1411/wordpaste/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/smrifat1411/wordpaste">GitHub</a>
+        </nav>
+      </div>
+    </footer>
 
     <script type="module">
       import { Editor } from 'https://esm.sh/@tiptap/core@3';
       import StarterKit from 'https://esm.sh/@tiptap/starter-kit@3';
       import TextAlign from 'https://esm.sh/@tiptap/extension-text-align@3';
-      import * as mathMod from 'https://esm.sh/@tiptap/extension-mathematics@3';
+      import * as mathMod from 'https://esm.sh/@tiptap/extension-mathematics@3?deps=katex@0.16.11';
       import { TableKit } from 'https://esm.sh/@tiptap/extension-table@3';
+      import Subscript from 'https://esm.sh/@tiptap/extension-subscript@3';
+      import Superscript from 'https://esm.sh/@tiptap/extension-superscript@3';
+      import { DOMParser as SchemaParser } from 'https://esm.sh/@tiptap/pm@3/model';
       import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.1';
 
-      const Mathematics = mathMod.Mathematics ?? mathMod.default;
-      // Tiptap drops text-align unless a schema knows about it.
-      const ALIGN = TextAlign.configure({ types: ['heading', 'paragraph'] });
-      const $ = (id) => document.getElementById(id);
-      const beforeDoc = $('beforeDoc'), beforeSrc = $('beforeSrc');
-      const afterDoc = $('afterDoc'), afterSrc = $('afterSrc'), stats = $('stats');
-
-      const exampleFrame = $('example-frame');
-      const exampleOpenLink = $('example-open-link');
-      document.querySelectorAll('.example-tabs .tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          document.querySelectorAll('.example-tabs .tab').forEach((t) => {
-            t.classList.remove('active');
-            t.setAttribute('aria-selected', 'false');
-          });
-          tab.classList.add('active');
-          tab.setAttribute('aria-selected', 'true');
-          const url = `./examples/${tab.dataset.example}.html`;
-          exampleFrame.src = url;
-          exampleOpenLink.href = url;
-        });
-      });
-
       const SAMPLES = {
-        equation:
-          '<html xmlns:o="urn:schemas-microsoft-com:office:office"\n' +
-          '      xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">\n' +
-          '<p class=MsoNormal style=\'text-align:center;mso-bidi-font-size:11.0pt;font-family:"Calibri",sans-serif\'>\n' +
-          '  Darcy&#8211;Weisbach head loss<o:p></o:p></p>\n' +
-          '<p class=MsoNormal style=\'mso-pagination:widow-orphan\'>\n' +
-          '<m:oMathPara><m:oMath>' +
-          '<m:sSub><m:e><m:r>Z</m:r></m:e><m:sub><m:r>A</m:r></m:sub></m:sSub>' +
-          '<m:r>-</m:r><m:sSub><m:e><m:r>Z</m:r></m:e><m:sub><m:r>B</m:r></m:sub></m:sSub>' +
-          '<m:r>=f</m:r><m:f><m:num><m:r>L</m:r>' +
-          '<m:sSup><m:e><m:r>V</m:r></m:e><m:sup><m:r>2</m:r></m:sup></m:sSup>' +
-          '</m:num><m:den><m:r>2gD</m:r></m:den></m:f></m:oMath></m:oMathPara>\n' +
-          '<![if !msEquation]><img width=213 height=44\n' +
-          '  src="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/clip_image001.png"><![endif]>\n' +
-          '<o:p></o:p></p></html>',
-        document:
-          '<html xmlns:o="urn:schemas-microsoft-com:office:office">\n' +
-          '<p class=MsoNormal style=\'margin-bottom:8.0pt;font-size:11.0pt;\n' +
-          '  font-family:"Calibri",sans-serif;mso-fareast-language:EN-US\'>\n' +
-          '  <b style=\'mso-bidi-font-weight:normal\'>Question 4.</b> State the\n' +
-          '  <i>continuity equation</i> and define each term.<o:p></o:p></p>\n' +
-          '<p class=MsoNormal><img width=320 height=180\n' +
-          '  src="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/clip_image002.jpg"><o:p></o:p></p>\n' +
-          '</html>',
-        mathml:
-          '<p>Quadratic roots, pasted from LibreOffice Writer:</p>\n' +
-          '<p><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow>\n' +
-          '  <mo>-</mo><mi>b</mi><mo>&#177;</mo>\n' +
-          '  <msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt>\n' +
-          '</mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math></p>',
-        docs:
-          '<meta charset="utf-8">\n' +
-          '<b style="font-weight:normal" id="docs-internal-guid-1a2b3c">\n' +
-          '<p dir="ltr" style="line-height:1.38;text-align:center">\n' +
-          '  <span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0);font-weight:700;\n' +
-          '    white-space:pre-wrap">Question 4</span></p>\n' +
-          '<p dir="ltr"><span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0)">State the </span>\n' +
-          '  <span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0);font-style:italic">continuity equation</span>\n' +
-          '  <span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0)"> and define each term.</span></p></b>',
-        chatgpt: `<p data-start="0" data-end="58">Average speed is <strong data-start="17" data-end="39">distance over time</strong>: <span role="math" data-math-source="v=\\frac{d}{t}"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2251em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<table data-start="60" data-end="140"><thead><tr><th data-col-size="sm">Trip</th><th data-col-size="sm">Speed</th></tr></thead><tbody><tr><td data-col-size="sm">Bus</td><td data-col-size="sm">40 km/h</td></tr><tr><td data-col-size="sm">Train</td><td data-col-size="sm">90 km/h</td></tr></tbody></table>
-<p data-start="142" data-end="190">The sum of the first n numbers is <span role="math" data-math-source="\\sum_{i=1}^{n} i=\\frac{n(n+1)}{2}"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.104em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8043em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.355em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">+</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>`,
-        claude: `<p>Average speed is <strong>distance over time</strong>: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mfrac><mi>d</mi><mi>t</mi></mfrac></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2251em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p>
-<table><thead><tr><th>Trip</th><th>Speed</th></tr></thead><tbody><tr><td>Bus</td><td>40 km/h</td></tr><tr><td>Train</td><td>90 km/h</td></tr></tbody></table>
-<p>The sum of the first n numbers is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>i</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.104em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8043em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.355em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">+</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p>`,
+        word: {
+          tone: 'blue',
+          before: 'The numbers are typed text, the equation has collapsed and the picture is a dead link.',
+          after: 'A real numbered list, an equation you can edit, and the title is centred again.',
+          html: String.raw`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">
+<p class=MsoNormal align=center style='text-align:center;font-family:"Calibri",sans-serif;mso-bidi-font-size:11.0pt'><b>Physics, model test 4</b><o:p></o:p></p>
+<p class=MsoListParagraphCxSpFirst style='text-indent:-.25in;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>1.<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp; </span></span><![endif]>Write the formula for <i>average speed</i>.<o:p></o:p></p>
+<p class=MsoListParagraphCxSpMiddle style='text-indent:-.25in;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>2.<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp; </span></span><![endif]>Find the head loss: <m:oMath><m:r>h=f</m:r><m:f><m:num><m:r>L</m:r><m:sSup><m:e><m:r>V</m:r></m:e><m:sup><m:r>2</m:r></m:sup></m:sSup></m:num><m:den><m:r>2gD</m:r></m:den></m:f></m:oMath><o:p></o:p></p>
+<p class=MsoListParagraphCxSpLast style='text-indent:-.25in;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>3.<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp; </span></span><![endif]>Label the diagram.<o:p></o:p></p>
+<p class=MsoNormal><![if !vml]><img width=213 height=80 src="file:///C:/Users/me/AppData/Local/Temp/msohtmlclip1/clip_image001.png"><![endif]><o:p></o:p></p>
+</html>`,
+        },
+        docs: {
+          tone: 'sky',
+          before: 'Docs writes bold, italic and subscript as styles, and the editor drops styles.',
+          after: 'Bold, italic and subscript are real formatting again.',
+          html: String.raw`<meta charset="utf-8"><b style="font-weight:normal" id="docs-internal-guid-1a2b3c">
+<p dir="ltr"><span style="font-size:11pt;font-family:Arial;color:#000000;font-weight:700">Question 4</span></p>
+<p dir="ltr"><span style="font-size:11pt;font-family:Arial;color:#000000">State the </span><span style="font-size:11pt;font-family:Arial;color:#000000;font-style:italic">continuity equation</span><span style="font-size:11pt;font-family:Arial;color:#000000"> and define each term.</span></p>
+<p dir="ltr"><span style="font-size:11pt;font-family:Arial;color:#000000">Water is written H</span><span style="font-size:6.6pt;font-family:Arial;color:#000000;vertical-align:sub">2</span><span style="font-size:11pt;font-family:Arial;color:#000000">O.</span></p></b>`,
+        },
+        excel: {
+          tone: 'green',
+          before: 'Excel keeps bold and alignment in a stylesheet that never reaches the page.',
+          after: 'Bold, italic and right-aligned amounts are back, and the merged cell is still merged.',
+          html: String.raw`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+<head><style>
+.xl63 {font-weight:700;}
+.xl64 {font-style:italic;}
+.xl65 {text-align:right;}
+.xl66 {font-weight:700; text-align:right;}
+</style></head>
+<body><table border=0 cellpadding=0 cellspacing=0>
+<tr><td class=xl63>Fee</td><td class=xl63>Month</td><td class=xl66>Amount</td></tr>
+<tr><td>Tuition</td><td class=xl64>October</td><td class=xl65>2,500</td></tr>
+<tr><td>Lab</td><td class=xl64>October</td><td class=xl65>400</td></tr>
+<tr><td class=xl63 colspan=2>Total</td><td class=xl66>2,900</td></tr>
+</table></body></html>`,
+        },
+        chatgpt: {
+          tone: 'mint',
+          before: 'Each equation arrives as the loose characters it was drawn with.',
+          after: 'Two equations you can edit. The table is untouched.',
+          html: String.raw`<p data-start="0" data-end="52">Average speed is <strong data-start="17" data-end="39">distance over time</strong>: <span role="math" aria-label="v=\frac{d}{t}" data-math-source="v=\frac{d}{t}" data-client-katex-layout=""><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut"></span><span class="mord mathnormal">v</span><span class="mspace"></span><span class="mrel">=</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span><span class="pstrut"></span><span class="frac-line"></span></span><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<table data-start="54" data-end="140"><thead><tr><th>Trip</th><th>Distance</th><th>Time</th></tr></thead><tbody><tr><td>Bus</td><td>80 km</td><td>2 h</td></tr><tr><td>Train</td><td>180 km</td><td>2 h</td></tr></tbody></table>
+<p data-start="142" data-end="190">Over both trips, <span role="math" aria-label="v=\frac{80+180}{2+2}=65" data-math-source="v=\frac{80+180}{2+2}=65" data-client-katex-layout=""><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut"></span><span class="mord mathnormal">v</span><span class="mspace"></span><span class="mrel">=</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mbin mtight">+</span><span class="mord mtight">2</span></span></span></span><span><span class="pstrut"></span><span class="frac-line"></span></span><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">80</span><span class="mbin mtight">+</span><span class="mord mtight">180</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace"></span><span class="mrel">=</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord">65</span></span></span></span></span> km/h.</p>`,
+        },
+        claude: {
+          tone: 'rose',
+          before: 'Each equation arrives twice, once as MathML and once as drawn characters.',
+          after: 'One copy of each equation, and you can edit it.',
+          html: String.raw`<p class="font-claude-response-body break-words" dir="ltr">Start with <span class="katex can-focus" role="math" tabindex="0"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut"></span><span class="mord mathnormal">a</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace"></span><span class="mbin">+</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">x</span><span class="mspace"></span><span class="mbin">+</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord mathnormal">c</span><span class="mspace"></span><span class="mrel">=</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord">0</span></span></span></span> and complete the square:</p>
+<span class="katex-display"><span class="katex can-focus" role="math" tabindex="0"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mrow><mo fence="true">(</mo><mi>x</mi><mo>+</mo><mfrac><mi>b</mi><mrow><mn>2</mn><mi>a</mi></mrow></mfrac><mo fence="true">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow><mrow><mn>4</mn><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut"></span><span class="minner"><span class="minner"><span class="mopen delimcenter"><span class="delimsizing size3">(</span></span><span class="mord mathnormal">x</span><span class="mspace"></span><span class="mbin">+</span><span class="mspace"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">a</span></span></span><span><span class="pstrut"></span><span class="frac-line"></span></span><span><span class="pstrut"></span><span class="mord"><span class="mord mathnormal">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter"><span class="delimsizing size3">)</span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace"></span><span class="mrel">=</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="mord"><span class="mord">4</span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span><span class="pstrut"></span><span class="frac-line"></span></span><span><span class="pstrut"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace"></span><span class="mbin">−</span><span class="mspace"></span><span class="mord">4</span><span class="mord mathnormal">a</span><span class="mord mathnormal">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p class="font-claude-response-body break-words" dir="ltr">Then take the square root of both sides:</p>
+<span class="katex-display"><span class="katex can-focus" role="math" tabindex="0"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mrow><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut"></span><span class="mord mathnormal">x</span><span class="mspace"></span><span class="mrel">=</span><span class="mspace"></span></span><span class="base"><span class="strut"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="mord"><span class="mord">2</span><span class="mord mathnormal">a</span></span></span><span><span class="pstrut"></span><span class="frac-line"></span></span><span><span class="pstrut"></span><span class="mord"><span class="mord">−</span><span class="mord mathnormal">b</span><span class="mspace"></span><span class="mbin">±</span><span class="mspace"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist"><span class="svg-align"><span class="pstrut"></span><span class="mord"><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist"><span><span class="pstrut"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace"></span><span class="mbin">−</span><span class="mspace"></span><span class="mord">4</span><span class="mord mathnormal">a</span><span class="mord mathnormal">c</span></span></span><span><span class="pstrut"></span><span class="hide-tail"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist"><span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>`,
+        },
+        gemini: {
+          tone: 'lilac',
+          before: 'The language label from the code box lands in the text.',
+          after: 'Only the code is left, with its line breaks.',
+          html: String.raw`<p data-path-to-node="0">This finds every student who still owes a fee:</p>
+<response-element><code-block class="ng-star-inserted"><div class="code-block"><div class="formatted-code-block-internal-container"><div class="animated-opacity"><div class="code-block-decoration header-formatted"><span>SQL</span><div class="buttons"><button aria-label="Copy code"></button></div></div><pre><code role="text" data-test-id="code-content" class="code-container formatted"><span class="hljs-keyword">SELECT</span> name, amount
+<span class="hljs-keyword">FROM</span> fees
+<span class="hljs-keyword">WHERE</span> paid_on <span class="hljs-keyword">IS NULL</span>
+<span class="hljs-keyword">ORDER BY</span> amount <span class="hljs-keyword">DESC</span>;
+</code></pre></div></div></div></code-block></response-element>
+<p data-path-to-node="2">Add <code>LIMIT 10</code> to see only the largest.</p>`,
+        },
+        libre: {
+          tone: 'sand',
+          before: 'The editor has no rule for MathML, so only the letters are left.',
+          after: 'The formula is an equation again.',
+          html: String.raw`<p>The roots of a quadratic:</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><mfrac><mrow><mo>-</mo><mi>b</mi><mo>&#177;</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math></p>`,
+        },
       };
 
-      const CAPTIONS = {
-        equation:
-          'Word ships every equation twice — as real maths and as a screenshot. On the left the maths tag is unknown to the editor, so it collapses to loose characters and all that survives is a dead <b>file://</b> image. On the right it is a real equation you can click.',
-        document:
-          "No equations here at all — just a normal Word paragraph. Word's fonts, <b>mso-</b> classes and a <b>file://</b> image that only exists on the writer's computer, all gone on the right.",
-        mathml:
-          'LibreOffice sends <b>MathML</b>. Your editor has no rule for the <b>&lt;math&gt;</b> tag, so it drops it and keeps only the characters — the formula on the left is destroyed.',
-        docs:
-          'Google Docs wraps every paste in a fake <b>&lt;b&gt;</b> tag and stores bold and italic as inline styles. Shown on a <b>dark theme</b>, because Docs also writes <b>color: rgb(0,0,0)</b> inline — on the left the text is black on black.',
-        chatgpt:
-          'ChatGPT copies the characters it drew the equation with, so a plain paste gives you <b>v=td</b>. The LaTeX is there too, in an attribute no editor reads. On the right it is an equation you can click.',
-        claude:
-          'Claude, DeepSeek and Grok put each equation on the page twice, once as hidden MathML and once as visible characters, so a plain paste gives you both. On the right it is one equation you can click.',
-      };
+      const $ = (id) => document.getElementById(id);
+      const Mathematics = mathMod.Mathematics ?? mathMod.default;
 
-      // A schema with no rule for a tag drops the element but keeps its text.
-      const EDITOR_TAGS = new Set(
-        ('p br strong b em i u s a ul ol li h1 h2 h3 h4 h5 h6 blockquote code pre ' +
-          'img table thead tbody tr td th span div sub sup hr').toUpperCase().split(' '),
+      // The left page: a schema with no rule for a tag drops it and keeps its
+      // text, drops every class, and drops the inline styles too.
+      const KNOWN = new Set(
+        'P BR STRONG B EM I U S A UL OL LI H1 H2 H3 H4 H5 H6 BLOCKQUOTE CODE PRE IMG TABLE THEAD TBODY TR TD TH SUB SUP HR'.split(' '),
       );
-      const asEditorWouldKeep = (html) => {
+      const KEPT = /^(href|src|alt|width|height|colspan|rowspan|start|type)$/;
+      const asEditorKeeps = (html) => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
-        for (const el of [...doc.body.querySelectorAll('*')]) {
-          if (!EDITOR_TAGS.has(el.tagName.toUpperCase()) || el.closest('.katex')) el.replaceWith(...el.childNodes);
+        doc.body.querySelectorAll('script, style, template, iframe').forEach((el) => el.remove());
+        doc.body.querySelectorAll('b[style*="font-weight:normal"]').forEach((el) => el.replaceWith(...el.childNodes));
+        for (const el of doc.body.querySelectorAll('*')) {
+          if (!(el instanceof HTMLElement) || !KNOWN.has(el.tagName) || el.closest('.katex')) el.replaceWith(...el.childNodes);
+          else
+            for (const { name, value } of [...el.attributes])
+              if (!KEPT.test(name) || /^\s*javascript:/i.test(value)) el.removeAttribute(name);
         }
         return doc.body.innerHTML;
       };
 
-      const stat = (k, v, tone) =>
-        `<div class="stat"><span class="k">${k}</span><span class="v ${tone || ''}">${v}</span></div>`;
-
-      const showComparison = (raw) => {
+      const show = (raw) => {
         const out = transformPastedHTML(raw);
-        beforeDoc.innerHTML = asEditorWouldKeep(raw);
-        if (beforeSrc.value !== raw) beforeSrc.value = raw;
-        afterSrc.textContent = out;
-
-        const equations = (out.match(/data-latex=/g) || []).length;
-        const deadImages = (raw.match(/file:\/\//g) || []).length;
-        const shrink = Math.max(0, Math.round((1 - out.length / raw.length) * 100));
-        stats.innerHTML = [
-          stat('Equations kept editable', equations, equations ? 'good' : 'zero'),
-          stat('Dead images removed', deadImages, deadImages ? 'good' : 'zero'),
-          stat('Size', `${raw.length.toLocaleString()} → ${out.length.toLocaleString()}`),
-          stat('Smaller by', `${shrink}%`, shrink ? 'good' : 'zero'),
-        ].join('');
+        $('beforeDoc').innerHTML = asEditorKeeps(raw);
+        if ($('beforeSrc').value !== raw) $('beforeSrc').value = raw;
+        $('afterSrc').textContent = out;
         return out;
       };
 
-      afterDoc.innerHTML = '';
       const editor = new Editor({
-        element: afterDoc,
+        element: $('afterDoc'),
         editorProps: {
-          // Wrapped only so this page can also fill the left-hand panels.
-          transformPastedHTML: (html) => showComparison(html),
+          attributes: { 'aria-label': 'Editor, paste here' },
+          transformPastedHTML: show,
         },
         extensions: [
           StarterKit,
           TableKit,
-          ALIGN,
+          Subscript,
+          Superscript,
+          TextAlign.configure({ types: ['heading', 'paragraph'] }),
           Mathematics.configure({
-            inlineOptions: { onClick: (node, pos) => openMathBar(node, pos) },
-            blockOptions: { onClick: (node, pos) => openMathBar(node, pos, true) },
+            inlineOptions: { onClick: (node, pos) => editMath(node, pos) },
+            blockOptions: { onClick: (node, pos) => editMath(node, pos) },
           }),
         ],
-        onUpdate: ({ editor }) => (afterSrc.textContent = editor.getHTML()),
       });
 
-      const mathbar = $('mathbar'), mathinput = $('mathinput');
-      let editing = null;
+      // Reads the HTML the way a paste does. setContent(html) would drop a line
+      // break that sits alone between two tags in a code block.
+      const fill = (html) => {
+        const body = new DOMParser().parseFromString(html, 'text/html').body;
+        editor.commands.setContent(SchemaParser.fromSchema(editor.schema).parse(body).toJSON());
+      };
 
-      function openMathBar(node, pos, block = false) {
-        editing = { pos, block };
-        mathinput.value = node.attrs.latex;
-        mathbar.hidden = false;
-        mathinput.focus();
-        mathinput.select();
+      let mathPos = null;
+      const closeMath = () => {
+        $('mathbar').hidden = true;
+        mathPos = null;
+      };
+      function editMath(node, pos) {
+        mathPos = pos;
+        $('mathinput').value = node.attrs.latex;
+        $('mathbar').hidden = false;
+        $('mathinput').focus();
       }
-
-      mathinput.addEventListener('input', () => {
-        if (!editing) return;
-        const args = { latex: mathinput.value, pos: editing.pos };
-        const chain = editor.chain();
-        (editing.block ? chain.updateBlockMath(args) : chain.updateInlineMath(args)).run();
-        afterSrc.textContent = editor.getHTML();
+      $('mathinput').addEventListener('input', () => {
+        if (mathPos === null) return;
+        const latex = $('mathinput').value;
+        const inline = editor.state.doc.nodeAt(mathPos)?.type.name === 'inlineMath';
+        editor.commands[inline ? 'updateInlineMath' : 'updateBlockMath']({ latex, pos: mathPos });
+        $('afterSrc').textContent = editor.getHTML();
       });
+      $('mathclose').addEventListener('click', closeMath);
 
-      $('mathclose').addEventListener('click', () => {
-        mathbar.hidden = true;
-        editing = null;
-      });
+      const NAMES = {"word": "In Word", "docs": "In Google Docs", "excel": "In Excel", "chatgpt": "In ChatGPT", "claude": "In Claude", "gemini": "In Gemini", "libre": "In LibreOffice", "own": "Your document"};
+      const only = (attr, key) =>
+        document.querySelectorAll(`[data-${attr}]`).forEach((el) => (el.hidden = el.dataset[attr] !== key));
 
-      let current = 'equation';
-
-      const setChrome = (key) => {
-        mathbar.hidden = true;
-        editing = null;
-        $('caption').innerHTML = key
-          ? CAPTIONS[key]
-          : 'Your own paste. Click an equation to edit it.';
-        for (const el of [beforeDoc, afterDoc]) {
-          if (key === 'docs') el.dataset.theme = 'dark';
-          else delete el.dataset.theme;
-        }
-      };
-
-      const clearChips = () =>
-        document
-          .querySelectorAll('.chip[data-sample]')
-          .forEach((c) => c.setAttribute('aria-pressed', 'false'));
-
-      const load = (key, button) => {
+      const pick = document.querySelectorAll('[data-sample]');
+      let current = 'word';
+      const press = (key) => {
+        closeMath();
         current = key;
-        clearChips();
-        button?.setAttribute('aria-pressed', 'true');
-        setChrome(key);
-        editor.commands.setContent(showComparison(SAMPLES[key]));
+        only('original', key ?? 'own');
+        only('real', key);
+        $('originName').textContent = NAMES[key ?? 'own'];
+        $('copy').hidden = !key;
+        $('copied').textContent = '';
+        pick.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sample === key)));
+        $('demo').className = `demo ${key ? SAMPLES[key].tone : 'grey'}`;
+        $('beforeNote').textContent = key ? SAMPLES[key].before : 'Your paste, as an editor would keep it.';
+        $('afterNote').textContent = key ? SAMPLES[key].after : 'Your paste, cleaned up. Click an equation to edit it.';
       };
+      pick.forEach((button) =>
+        button.addEventListener('click', () => {
+          press(button.dataset.sample);
+          fill(show(SAMPLES[button.dataset.sample].html));
+        }),
+      );
 
-      beforeSrc.addEventListener('input', () => {
-        current = null;
-        clearChips();
-        setChrome(null);
-        editor.commands.setContent(showComparison(beforeSrc.value));
+      // A paste on either page fills both, so the two results stay comparable.
+      const words = (html) => new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/\s+/g, '');
+      document.addEventListener(
+        'paste',
+        (event) => {
+          if (event.target.closest?.('input, textarea')) return;
+          const html = event.clipboardData.getData('text/html');
+          if (!html) return;
+          event.preventDefault();
+          event.stopPropagation();
+          if (!current || words(html) !== words(SAMPLES[current].html)) press(null);
+          else $('copied').textContent = 'Pasted';
+          fill(show(html));
+        },
+        true,
+      );
+
+      // The copy event, unlike navigator.clipboard, hands over the HTML untouched.
+      $('copy').addEventListener('click', () => {
+        const sample = SAMPLES[current].html;
+        const put = (event) => {
+          event.preventDefault();
+          event.clipboardData.setData('text/html', sample);
+          event.clipboardData.setData('text/plain', document.querySelector(`[data-original="${current}"]`).innerText);
+        };
+        document.addEventListener('copy', put, { once: true });
+        const ok = document.execCommand('copy');
+        document.removeEventListener('copy', put);
+        $('copied').textContent = ok ? 'Copied. Paste it here or in your own editor' : 'The browser blocked the copy';
+      });
+      if (/Mac|iPhone|iPad/.test(navigator.platform))
+        document.querySelectorAll('.mod').forEach((key) => (key.textContent = '\u2318'));
+      $('beforeSrc').addEventListener('input', () => {
+        press(null);
+        fill(show($('beforeSrc').value));
       });
 
-      document.querySelectorAll('.chip[data-sample]').forEach((button) => {
-        button.setAttribute('aria-pressed', 'false');
-        button.addEventListener('click', () => load(button.dataset.sample, button));
+      $('source').addEventListener('click', () => {
+        const html = $('source').getAttribute('aria-pressed') !== 'true';
+        $('source').setAttribute('aria-pressed', String(html));
+        $('source').textContent = html ? 'Show the pages' : 'Show the HTML';
+        for (const [page, code] of [['beforeDoc', 'beforeSrc'], ['afterDoc', 'afterSrc']]) {
+          $(page).hidden = html;
+          $(code).hidden = !html;
+        }
       });
 
-      document.querySelectorAll('.tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          tab.closest('.tabs').querySelectorAll('.tab').forEach((t) => {
-            const on = t === tab;
-            t.setAttribute('aria-selected', String(on));
-            $(t.dataset.panel).hidden = !on;
-          });
-        });
+      $('install').addEventListener('click', async () => {
+        await navigator.clipboard.writeText('npm install wordpaste');
+        const label = $('install').querySelector('span');
+        label.textContent = 'Copied';
+        setTimeout(() => (label.textContent = 'Copy'), 1600);
       });
 
-      editor.view.dom.addEventListener('paste', () => {
-        clearChips();
-        setChrome(null);
-      });
-
-      document.getElementById('reset').addEventListener('click', () => {
-        if (current) load(current, document.querySelector(`[data-sample="${current}"]`));
-        else editor.commands.setContent(showComparison(beforeSrc.value));
-      });
-
-      load('equation', document.querySelector('[data-sample="equation"]'));
+      pick[0].click();
     </script>
   </body>
 </html>
