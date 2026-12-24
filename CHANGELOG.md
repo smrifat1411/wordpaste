@@ -33,7 +33,7 @@ The first two came from testing on real copies for the first time.
   real copy, Writer leaves them out of the clipboard, so there is nothing to
   convert.
 
-This adds 0.6 kB gzipped, for 6.9 kB in total.
+This adds 0.6 kB gzipped, for about 7 kB in total.
 
 ## 0.14.1
 
