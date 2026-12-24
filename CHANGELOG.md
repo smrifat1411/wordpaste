@@ -4,6 +4,28 @@ All notable changes to this project are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major
 version is `0`, minor versions may change behaviour.
 
+## 0.14.2
+
+### Fixed
+
+Both of these came from testing on real copies for the first time.
+
+- **Nested lists from Google Docs came out flat.** Docs writes a nested list as
+  a separate list and keeps the depth in `aria-level`. Items now go back inside
+  the item they belong to, and "a, b" and "i, ii" numbering is kept.
+- **LibreOffice pastes were hardly cleaned.** Fonts, colours, margins and dead
+  picture links stayed, and `align` was not turned into `text-align`, so editors
+  dropped the alignment.
+- Links from Google Docs no longer carry an extra underline.
+
+### Corrected
+
+- Earlier versions said equations from LibreOffice Writer were converted. On a
+  real copy, Writer leaves them out of the clipboard, so there is nothing to
+  convert.
+
+This adds 0.5 kB gzipped, for 6.8 kB in total.
+
 ## 0.14.1
 
 ### Fixed

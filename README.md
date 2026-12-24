@@ -47,14 +47,14 @@ npm install wordpaste
 # or: pnpm add wordpaste / yarn add wordpaste / bun add wordpaste
 ```
 
-6.3 kB gzipped, no dependencies, TypeScript types included.
+6.8 kB gzipped, no dependencies, TypeScript types included.
 
 Without a build step, import it from a CDN. Pin the version, because browsers
 cache the unpinned URL and keep serving an old release.
 
 ```html
 <script type="module">
-  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.1';
+  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.2';
 </script>
 ```
 
@@ -264,8 +264,8 @@ Every equation comes out inline, also one that stood on its own line.
 | Microsoft Word | Yes | Yes | Word 2007 (Windows), Word 15 (Mac) |
 | Excel | Yes | Not checked | Excel 16 (Mac) |
 | Google Sheets | Yes | None in this app | Chrome |
-| Google Docs | Yes | No | Not yet |
-| LibreOffice Writer | Yes | No, it leaves them out | Not yet |
+| Google Docs | Yes | No | Chrome |
+| LibreOffice Writer | Yes | No, it leaves them out | Writer 26.2 (Mac) |
 | Outlook | Yes | Not checked | Not yet |
 | ChatGPT, Claude | Equations and code blocks | Yes | Chrome |
 | Gemini | Equations and code blocks | Yes | Chrome, code blocks only |
