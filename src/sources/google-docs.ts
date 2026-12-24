@@ -1,9 +1,13 @@
+/** Google Docs and Google Sheets. */
+
+import { parseHtml, unwrap } from '../dom.js';
 import { applyInlineStyleAsTags, filterStyles, isTextAlign } from '../styles.js';
 
 export function isGoogleDocsHtml(html: string): boolean {
   return html.includes('docs-internal-guid') || html.includes('<google-sheets-html-origin');
 }
 
+/** CSS list style → the `type` of an `<ol>`. */
 const LIST_TYPE: Record<string, string> = {
   'lower-alpha': 'a',
   'lower-latin': 'a',
@@ -62,7 +66,7 @@ function nestDocsLists(doc: Document): void {
  * drop the font noise and Sheets' bookkeeping.
  */
 export function cleanGoogleDocsHtml(html: string): string {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = parseHtml(html);
 
   // Docs wraps the whole paste in <b style="font-weight:normal">. Unwrap it
   // FIRST — strip the style and a bare <b> makes everything bold.
@@ -72,13 +76,12 @@ export function cleanGoogleDocsHtml(html: string): string {
     .querySelectorAll(
       'b[id^="docs-internal-guid"], b[style*="font-weight:normal"], google-sheets-html-origin, td div',
     )
-    .forEach((el) => el.replaceWith(...Array.from(el.childNodes)));
+    .forEach(unwrap);
   // Sheets ships a <style> for cell borders inside the fragment. Editors drop
   // it; a plain contenteditable would insert it and border every table.
   doc.querySelectorAll('style').forEach((el) => el.remove());
   // Sheets underlines and colours a link cell as a whole; the link is the
-  // underline. ponytail: drops the cell's text-align too, split the style if
-  // a right-aligned link cell ever matters.
+  // underline. The cell's alignment goes with it.
   doc.querySelectorAll('td a').forEach((link) => {
     link.removeAttribute('class');
     link.parentElement!.removeAttribute('style');

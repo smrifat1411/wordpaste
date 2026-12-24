@@ -1,4 +1,3 @@
-/** Escape a LaTeX string for use as element text. */
 function escapeLatexText(latex: string): string {
   return latex
     .replace(/&/g, '&amp;')
@@ -6,7 +5,6 @@ function escapeLatexText(latex: string): string {
     .replace(/>/g, '&gt;');
 }
 
-/** Escape a LaTeX string for use inside a `data-latex="…"` attribute. */
 function escapeLatexAttr(latex: string): string {
   return escapeLatexText(latex).replace(/"/g, '&quot;');
 }

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import katex from 'katex';
 
-import { hasWordMath, transformPastedHTML } from '../src/index.js';
+import { hasWordMath, transformPastedHTML } from '../../src/index.js';
+import { isWordHtml } from '../../src/sources/word.js';
 
 // Chrome leaves KaTeX's <annotation> behind when it copies, so tests drop it too.
 const copied = (tex: string, displayMode = false) =>
@@ -12,6 +13,31 @@ const latexOf = (html: string) =>
     .parseFromString(transformPastedHTML(html), 'text/html')
     .querySelector('[data-latex]')
     ?.getAttribute('data-latex');
+
+describe('hasWordMath', () => {
+  it('is true for OMML and for the msEquation fallback block', () => {
+    expect(hasWordMath('<m:oMath><m:r>x</m:r></m:oMath>')).toBe(true);
+    expect(hasWordMath('<!--[if gte msEquation 12]><math/><![endif]-->')).toBe(
+      true,
+    );
+  });
+
+  it('is true for bare MathML, which carries no mso- markers at all', () => {
+    // No Word markers here; `isWordHtml` cannot see it.
+    expect(isWordHtml('<math><mi>x</mi></math>')).toBe(false);
+    expect(hasWordMath('<math><mi>x</mi></math>')).toBe(true);
+    expect(hasWordMath('<math xmlns="http://www.w3.org/1998/Math/MathML"/>')).toBe(true);
+  });
+
+  it('is false for a Word paste with no equations', () => {
+    expect(hasWordMath('<p class="MsoNormal">plain text</p>')).toBe(false);
+  });
+
+  it('does not match words that merely start with "math"', () => {
+    expect(hasWordMath('<p>mathematics is hard</p>')).toBe(false);
+    expect(hasWordMath('<div class="mathjax">x</div>')).toBe(false);
+  });
+});
 
 describe('equations copied from a page that renders them with KaTeX', () => {
   it.each([
@@ -79,42 +105,5 @@ describe('equations copied from a page that renders them with KaTeX', () => {
     expect(latexOf('<math><mi>a</mi><mtext>&nbsp;or&nbsp;</mtext><mi>b</mi></math>')).toBe(
       String.raw`a\text{ or }b`,
     );
-  });
-});
-
-describe('code blocks', () => {
-  it('drops the toolbar around the code', () => {
-    expect(
-      transformPastedHTML(
-        '<pre><div><div>python</div><button>Copy code</button><div><code class="language-python">a\n  b</code></div></div></pre>',
-      ),
-    ).toBe('<pre><code class="language-python">a\n  b</code></pre>');
-  });
-
-  it('drops a header that sits beside the <pre>', () => {
-    expect(
-      transformPastedHTML(
-        '<div class="md-code-block"><div><span>bash</span><div>Copy</div></div><pre>pwd\n</pre></div>',
-      ),
-    ).toBe('<pre>pwd\n</pre>');
-    expect(
-      transformPastedHTML(
-        '<div><div>bash<button>Copy</button></div><div><pre><code>pwd</code></pre></div></div>',
-      ),
-    ).toBe('<pre><code>pwd</code></pre>');
-  });
-
-  it('keeps text near code when there is no toolbar', () => {
-    for (const html of [
-      '<div>Figure 1<pre><code>a</code></pre></div>',
-      '<ul><li>Run this<pre><code>a</code></pre></li></ul>',
-      '<div><p>Intro</p><pre><code>a</code></pre><button>Send</button></div>',
-    ])
-      expect(transformPastedHTML(html)).toBe(html);
-  });
-
-  it('leaves a <pre> with one <code> per line alone', () => {
-    const lines = '<pre><div><code>a</code></div><div><code>b</code></div></pre>';
-    expect(transformPastedHTML(lines)).toBe(lines);
   });
 });

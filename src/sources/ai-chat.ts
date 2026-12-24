@@ -1,6 +1,10 @@
+/** Code blocks from AI chats. Their equations are in `math/page-math.ts`. */
+
+import { parseHtml } from '../dom.js';
+
 const BUTTON = 'button, [role="button"]';
 
-// Gemini, DeepSeek, Kimi, Claude.
+// The wrappers of Gemini, DeepSeek, Kimi and Claude, in that order.
 const CODE_BOX =
   'code-block, .md-code-block, .segment-code, [role="group"][aria-label="Code"], [role="group"][aria-label$=" code"]';
 
@@ -11,7 +15,7 @@ const CODE_BOX =
 export function unwrapCodeBlocks(html: string): string {
   if (!/<pre[\s>]/i.test(html)) return html;
 
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = parseHtml(html);
   const hasButtons = doc.querySelector(BUTTON) !== null;
   let changed = false;
   doc.querySelectorAll('pre').forEach((pre) => {

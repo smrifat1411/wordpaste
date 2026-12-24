@@ -1,3 +1,6 @@
+/** Any page without a cleaner of its own. */
+
+import { parseHtml } from '../dom.js';
 import { filterStyles } from '../styles.js';
 
 // What the writer meant by a style. Everything else is the other app's look.
@@ -22,10 +25,10 @@ const DEFAULT_VALUE = /^(?:normal|400|none|baseline|start|auto|ltr)\b/i;
  * sizes, margins and colours on every element. A copy from inside a ProseMirror
  * editor holds only styles that editor wrote, so there just the colours go.
  */
-export function stripPageStyles(html: string): string {
+export function cleanWebPageHtml(html: string): string {
   if (!html.includes('style')) return html;
 
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = parseHtml(html);
   const fromEditor = doc.querySelector('[data-pm-slice]') !== null;
   filterStyles(doc, (property, value) =>
     fromEditor

@@ -4,8 +4,6 @@
  * Word stores equations as OMML — both on the clipboard and inside a .docx
  * (`word/document.xml`). This walks the OMML tree and emits LaTeX that KaTeX or
  * MathJax renders.
- *
- * Browser-only (uses the native DOMParser).
  */
 
 const M_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
@@ -306,8 +304,10 @@ function conv(node: Element): string {
 }
 
 /**
- * Convert a single OMML fragment (`<m:oMath>…` or `<m:oMathPara>…`) to LaTeX.
- * Returns '' if the fragment can't be parsed.
+ * Convert one Word equation to LaTeX.
+ *
+ * @param ommlFragment One `<m:oMath>` or `<m:oMathPara>` element, as a string.
+ * @returns The LaTeX, or an empty string when the fragment cannot be read.
  */
 export function ommlToLatex(ommlFragment: string): string {
   try {

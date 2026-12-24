@@ -1,17 +1,12 @@
-const TEXT_NODE = 3;
-
 /**
- * Word does not paste a list as a list. Every item arrives as a <p> carrying
- * `mso-list: l0 level1 lfo1` in its style, with the bullet or number sitting in
- * the text as a `mso-list:Ignore` span. Strip the styles and you keep "1." and
- * "2." frozen into the paragraph — reorder or insert an item and the numbering
- * is wrong forever, because nothing is numbering it any more.
- *
- * So the markers must be read before they are thrown away: they are the only
- * record of whether the list was ordered, which sequence it used, and where it
- * started. Word itself flags them `Ignore`, which is exactly the hint that they
- * are presentation, not content.
+ * Word does not paste a list as a list. Each item is a `<p>` with
+ * `mso-list: l0 level1 lfo1` in its style, and the bullet or number is plain text
+ * in a `mso-list:Ignore` span. That marker is the only record of how the list was
+ * numbered, so it is read here before it is thrown away.
  */
+
+import { TEXT_NODE } from '../dom.js';
+
 const MSO_LIST = /mso-list\s*:\s*(l\d+)\s+level(\d+)/i;
 
 type ListRunItem = { el: Element; level: number; marker: string };

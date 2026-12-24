@@ -1,3 +1,6 @@
+/** Equations a web page has already drawn, mostly from AI chats. */
+
+import { parseHtml } from '../dom.js';
 import { mathNodeHtml } from './math-node.js';
 import { mathmlToLatex } from './mathml-to-latex.js';
 
@@ -6,11 +9,12 @@ const MATH_SOURCE =
   /\sdata-math-source=|class="(?:[^"<>]{0,200}\s)?math-(?:inline|block)\b[^<>]{0,300}\sdata-math=|\s(?:data-custom-)?copy-text="\s*(?:\\[([]|\$)/;
 
 /**
- * True when the paste carries recoverable math — OMML, Word's msEquation
- * fallback, or bare MathML. Use it to decide whether the conversion is worth
- * running, and to catch pages with no `mso-` markers. Do not use
- * it to skip pasted images: the rasterized equation and the author's real
- * figures arrive in the same `clipboardData.files` list, indistinguishable.
+ * Tell whether pasted HTML has an equation that `transformPastedHTML` can convert.
+ *
+ * Do not use it to skip pasted images: Word's picture of an equation and the
+ * author's real pictures arrive in the same `clipboardData.files` list.
+ *
+ * @param html The clipboard's `text/html`.
  */
 export function hasWordMath(html: string): boolean {
   return /<m:oMath|\[if gte msEquation|<math[\s>]/i.test(html) || MATH_SOURCE.test(html);
@@ -41,7 +45,7 @@ function latexOf(el: Element): string {
 export function replaceRenderedMath(html: string): string {
   if (!/\bkatex\b/.test(html) && !MATH_SOURCE.test(html)) return html;
 
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = parseHtml(html);
   doc.querySelectorAll(RENDERED_MATH).forEach((el) => {
     if (!doc.contains(el)) return;
     const latex = latexOf(el);

@@ -1,3 +1,5 @@
+/** Inline styles: which to keep, and which to turn into tags. */
+
 /** Keep only the inline styles that pass; drop the attribute when none do. */
 export function filterStyles(doc: Document, keep: (property: string, value: string) => boolean): void {
   doc.querySelectorAll('[style]').forEach((el) => {
