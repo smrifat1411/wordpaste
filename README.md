@@ -31,9 +31,10 @@ exact code for your editor.
 | Code from an AI chat | A language label and "Copy" in the text | Only the code |
 | A reviewed document | Deleted text and comments come along | Only the final text |
 
-I wrote it for a learning platform where teachers paste exam papers out of
+I first wrote it for an exam system where teachers paste question papers out of
 Word. The editors I looked at either charge for Word paste or lose the
-equations.
+equations. That system led to [Lectave](https://lectave.com), the learning
+management system I build now.
 
 ## Install
 
@@ -372,6 +373,3 @@ HTML. For a pull request, run `npm test` first. I keep the package small, so ask
 before building a new feature.
 
 Changes are in the [changelog](./CHANGELOG.md). [MIT licensed](./LICENSE).
-
-Made by [Rifat Hossain](https://smrifat1411.github.io/), who also builds
-[Lectave](https://lectave.com), a learning management system.
