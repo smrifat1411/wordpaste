@@ -6,8 +6,12 @@
 
 **Paste from anywhere. It comes out right.**
 
-wordpaste is one function that cleans up whatever your users paste into your
-editor. Lists stay lists, tables stay tables, and equations stay editable.
+Every app puts its own kind of HTML on the clipboard. Paste it into a web editor
+and lists turn into typed numbers, tables lose their formatting, and fonts,
+colours, comments and deleted text come along.
+
+wordpaste is one function that fixes that HTML before your editor sees it. The
+structure and formatting your users wrote stay. What the other app added goes.
 
 It handles Word, Excel, Google Docs, Google Sheets, LibreOffice, Outlook,
 ChatGPT, Claude, Gemini, DeepSeek and [more](#where-it-works), in Tiptap,
@@ -18,18 +22,18 @@ Excel, Google Docs, ChatGPT, Claude and Gemini, or paste your own.
 **[Read the guide](https://smrifat1411.github.io/wordpaste/guide.html)** for the
 exact code for your editor.
 
-![A question paper in Word, pasted without wordpaste and with it. Without it the numbers are typed text and the equation has collapsed. With it the list and the equation are intact.](https://smrifat1411.github.io/wordpaste/og.png)
+![Six things before and after wordpaste: lists, tables, fonts and colours, tracked changes, code from AI chats, and equations.](https://smrifat1411.github.io/wordpaste/og.png)
 
 ## What it fixes
 
 | Your users paste | Without it | With it |
 | --- | --- | --- |
 | A list from Word | Paragraphs with the numbers typed in | A real list, nested, with the same numbering |
-| An equation | A picture or loose characters | LaTeX they can edit |
 | A table from Excel | Bold and alignment are lost | Bold, alignment and merged cells stay |
 | Styled text | The other app's colours, fonts and sizes | Bold, italic and links, in your own style |
 | Code from an AI chat | A language label and "Copy" in the text | Only the code |
 | A reviewed document | Deleted text and comments come along | Only the final text |
+| An equation | A picture or loose characters | LaTeX they can edit |
 
 I first wrote it for an exam system where teachers paste question papers out of
 Word. The editors I looked at either charge for Word paste or lose the
@@ -258,11 +262,11 @@ Every equation comes out inline, also one that stood on its own line.
 | Copied from | Cleaned up | Equations | Real copy tested |
 | --- | --- | --- | --- |
 | Microsoft Word | Yes | Yes | Word 2007 (Windows), Word 15 (Mac) |
-| Excel | Yes | | Excel 16 (Mac) |
-| Google Sheets | Yes | | Chrome |
+| Excel | Yes | Not checked | Excel 16 (Mac) |
+| Google Sheets | Yes | None in this app | Chrome |
 | Google Docs | Yes | No | Not yet |
 | LibreOffice Writer | Yes | Yes | Not yet |
-| Outlook | Yes | | Not yet |
+| Outlook | Yes | Not checked | Not yet |
 | ChatGPT, Claude | Equations and code blocks | Yes | Chrome |
 | Gemini | Equations and code blocks | Yes | Chrome, code blocks only |
 | DeepSeek, Grok | Equations and code blocks | Yes | Not yet |

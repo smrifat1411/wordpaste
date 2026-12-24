@@ -9,56 +9,65 @@
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <link rel="stylesheet" href="./site.css" />
     <style>
       :root { color-scheme: light; }
-      body { width: 1200px; height: 630px; padding: 56px 64px; overflow: hidden; display: flex; flex-direction: column; }
-      h1 { font-size: 78px; line-height: 1; }
-      .panel { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; padding: 26px; border-radius: 18px; background: var(--blue); }
-      .panel > div { display: flex; flex-direction: column; }
-      .panel b { margin-bottom: 10px; font-size: 20px; font-weight: 500; }
-      .page { flex: 1; padding: 18px 20px; border-radius: 8px; background: #fff; font-size: 20px; line-height: 1.75; }
+      body { width: 1200px; height: 630px; padding: 36px 40px; overflow: hidden; display: flex; flex-direction: column; }
+      h1 { font-size: 56px; line-height: 1; white-space: nowrap; }
+      .grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; margin-top: 28px; }
+      .grid section { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 8px 10px; margin: 0; padding: 14px 16px 16px; border-radius: 14px; }
+      .grid h2 { grid-column: 1 / -1; margin: 0; font-size: 23px; line-height: 1.2; }
+      .grid section > div { display: flex; flex-direction: column; min-width: 0; }
+      .grid section > div > b { margin-bottom: 5px; font-size: 14px; font-weight: 500; }
+      .page { flex: 1; padding: 11px 12px; border-radius: 7px; background: #fff; font-size: 17px; line-height: 1.5; }
       .page p, .page ol { margin: 0; }
-      .page ol { padding-left: 1.3em; }
+      .page ol { padding-left: 1.25em; }
+      .page pre { margin: 0; padding: 7px 8px; border-radius: 5px; background: #f2f2f0; color: inherit; font-size: 14px; }
+      .page table { width: 100%; margin: 0; border-collapse: collapse; font-size: 16px; }
+      .page th, .page td { padding: 3px 6px; border: 1px solid #d5d5d2; text-align: left; font-weight: 400; color: inherit; }
+      .page th { font-weight: 650; }
+      .page b { font-weight: 650; }
+      .page .r { text-align: right; }
+      .page .katex { font-size: 1.5em; }
     </style>
   </head>
   <body>
-    <h1>Paste from anywhere.<br />It comes out right.</h1>
-    <div class="panel">
-      <div>
-        <b>In Word</b>
-        <div class="page"><ol><li>Write the formula.</li><li>Solve <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3845em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0395em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">a</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">b</span><span class="mbin mtight">±</span><span class="mord sqrt mtight"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9221em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mtight" style="padding-left:0.833em;"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">4</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">c</span></span></span><span style="top:-2.8821em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail mtight" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1179em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></li><li>Label the diagram.</li></ol></div>
-      </div>
-      <div>
-        <b>Pasted without wordpaste</b>
-        <div class="page"><p>1.&nbsp;&nbsp;&nbsp;Write the formula.</p><p>2.&nbsp;&nbsp;&nbsp;Solve x=−b±b2−4ac2a</p><p>3.&nbsp;&nbsp;&nbsp;Label the diagram.</p></div>
-      </div>
-      <div>
-        <b>Pasted with wordpaste</b>
-        <div class="page"><ol><li>Write the formula.</li><li>Solve <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3845em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0395em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight">a</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">b</span><span class="mbin mtight">±</span><span class="mord sqrt mtight"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9221em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mtight" style="padding-left:0.833em;"><span class="mord mtight"><span class="mord mathnormal mtight">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mtight">4</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">c</span></span></span><span style="top:-2.8821em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail mtight" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1179em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></li><li>Label the diagram.</li></ol></div>
-      </div>
+    <h1>Paste from anywhere. It comes out right.</h1>
+    <div class="grid">
+      <section style="background: var(--blue)">
+        <h2>Lists</h2>
+        <div><b>Without</b><div class="page"><p>1.&nbsp;&nbsp;&nbsp;Read it</p><p>a.&nbsp;&nbsp;&nbsp;Twice</p><p>2.&nbsp;&nbsp;&nbsp;Sign it</p></div></div>
+        <div><b>With wordpaste</b><div class="page"><ol><li>Read it<ol type="a"><li>Twice</li></ol></li><li>Sign it</li></ol></div></div>
+      </section>
+      <section style="background: var(--green)">
+        <h2>Tables</h2>
+        <div><b>Without</b><div class="page"><table><tr><td>Item</td><td>Fee</td></tr><tr><td>Exam</td><td>500</td></tr><tr><td>Total</td><td>500</td></tr></table></div></div>
+        <div><b>With wordpaste</b><div class="page"><table><tr><th>Item</th><th class="r">Fee</th></tr><tr><td>Exam</td><td class="r">500</td></tr><tr><td><b>Total</b></td><td class="r"><b>500</b></td></tr></table></div></div>
+      </section>
+      <section style="background: var(--rose)">
+        <h2>Fonts and colours</h2>
+        <div><b>Without</b><div class="page"><p style="font:italic 19px Georgia;color:#1f4e9e">Dear <b>parents</b>,</p><p style="font:15px Courier;background:#fff27a">school is closed on Sunday.</p></div></div>
+        <div><b>With wordpaste</b><div class="page"><p>Dear <b>parents</b>,</p><p>school is closed on Sunday.</p></div></div>
+      </section>
+      <section style="background: var(--lilac)">
+        <h2>Tracked changes</h2>
+        <div><b>Without</b><div class="page"><p>The fee is 400500 taka.</p><p>[RH1] Check this</p></div></div>
+        <div><b>With wordpaste</b><div class="page"><p>The fee is 500 taka.</p></div></div>
+      </section>
+      <section style="background: var(--sand)">
+        <h2>Code from AI chats</h2>
+        <div><b>Without</b><div class="page"><p>python</p><p>Copy</p><pre>print("hi")</pre></div></div>
+        <div><b>With wordpaste</b><div class="page"><pre>print("hi")</pre></div></div>
+      </section>
+      <section style="background: var(--mint)">
+        <h2>Equations</h2>
+        <div><b>Without</b><div class="page"><p>v=td</p></div></div>
+        <div><b>With wordpaste</b><div class="page"><p><span data-tex="v=\frac{d}{t}"></span></p></div></div>
+      </section>
     </div>
+    <script>
+      document.querySelectorAll('[data-tex]').forEach((el) => katex.render(el.dataset.tex, el));
+    </script>
   </body>
 </html>
