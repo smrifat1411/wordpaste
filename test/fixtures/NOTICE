@@ -24,3 +24,10 @@ documentation files, to deal in the Software without restriction, subject to
 the above copyright notices and this permission notice being included in all
 copies or substantial portions of the Software. The Software is provided "as
 is", without warranty of any kind.
+
+chatgpt-chrome.html
+  Captured by the wordpaste author on 2026-12-25 by copying in Chrome. The
+  message is ChatGPT's own markup, from soags/chatgpt-smart-export,
+  __fixtures__/assistant_dom.html, with a paragraph and two KaTeX equations
+  added after it. ChatGPT's stylesheet was not loaded for the copy.
+  MIT License. Copyright (c) the chatgpt-smart-export authors.

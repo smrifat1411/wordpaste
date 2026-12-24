@@ -69,4 +69,16 @@ describe('real clipboard dumps', () => {
       '<td><a href="https://example.com/" target="_blank">https://example.com</a></td>',
     );
   });
+
+  it('ChatGPT in Chrome: equations and code arrive whole', () => {
+    const out = transformPastedHTML(fixture('chatgpt-chrome'));
+    expect(out.match(/data-latex="[^"]*"/g)).toEqual([
+      'data-latex="e^{i\\pi }+1=0"',
+      'data-latex="v=\\frac{d}{t}"',
+      'data-latex="\\int_{0}^{1}x^{2}\\,dx=\\frac{1}{3}"',
+    ]);
+    expect(out).not.toMatch(/katex|font-|color/);
+    expect(out).toMatch(/<pre[^>]*><code class="whitespace-pre! language-ts">/);
+    expect(out).toContain('<table');
+  });
 });

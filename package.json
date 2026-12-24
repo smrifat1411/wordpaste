@@ -1,6 +1,6 @@
 {
   "name": "wordpaste",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Clean clipboard HTML from Microsoft Word, LibreOffice Writer, Google Docs, Google Sheets, Outlook and Excel on paste, and keep equations editable as LaTeX (OMML and MathML). Zero dependencies. Tiptap, ProseMirror, Lexical or plain contenteditable.",
   "keywords": [
     "word",
@@ -63,6 +63,7 @@
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
+    "katex": "^0.19.1",
     "typescript": "^5.9.2",
     "vitest": "^5.0.1"
   }

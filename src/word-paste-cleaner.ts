@@ -21,6 +21,7 @@
  *      classes, dead file:// images, empty paragraphs.
  */
 
+import { mathmlToLatex } from './mathml-to-latex.js';
 import { ommlToLatex, mathNodeHtml } from './omml-to-latex.js';
 
 // Node.TEXT_NODE / Node.ELEMENT_NODE by value. The `Node` global only exists in
@@ -28,6 +29,8 @@ import { ommlToLatex, mathNodeHtml } from './omml-to-latex.js';
 // reading `Node.TEXT_NODE` there threw ReferenceError before any parsing began.
 const TEXT_NODE = 3;
 const ELEMENT_NODE = 1;
+
+const GEMINI_MATH = /class="[^"]*\bmath-(?:inline|block)\b[^>]*\sdata-math=/;
 
 /** Emits the markup for one equation. `block` is true for display equations. */
 export type RenderMath = (latex: string, block: boolean) => string;
@@ -57,105 +60,45 @@ export function isWordHtml(html: string): boolean {
  * figures arrive in the same `clipboardData.files` list, indistinguishable.
  */
 export function hasWordMath(html: string): boolean {
-  return /<m:oMath|\[if gte msEquation|<math[\s>]/i.test(html);
+  return /<m:oMath|\[if gte msEquation|<math[\s>]/i.test(html) || GEMINI_MATH.test(html);
 }
 
-// ── MathML → LaTeX ────────────────────────────────────────────────────────
+// ── Rendered maths and code blocks ─────────────────────────────────────────
 
-function childLatex(el: Element): string {
-  return Array.from(el.childNodes).map(convertMathmlNode).join('');
+/**
+ * ChatGPT, Claude and most pages with maths draw each equation twice with KaTeX:
+ * hidden MathML, then the visible glyphs. Gemini keeps the source in `data-math`.
+ * Swap the whole thing for one math node, or the reader gets the equation plus
+ * its loose characters.
+ */
+const RENDERED_MATH = '.katex-display, .katex, .math-block[data-math], .math-inline[data-math]';
+
+function replaceRenderedMath(html: string, renderMath: RenderMath): string {
+  if (!/\bkatex\b/.test(html) && !GEMINI_MATH.test(html)) return html;
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll(RENDERED_MATH).forEach((el) => {
+    if (el.parentElement?.closest(RENDERED_MATH)) return;
+    const math = el.querySelector('math');
+    const latex = el.getAttribute('data-math') ?? (math ? mathmlToLatex(math) : '');
+    if (latex) el.outerHTML = renderMath(latex, false);
+  });
+  return doc.body.innerHTML;
 }
 
-function childAt(el: Element, i: number): string {
-  const child = el.children[i];
-  return child ? convertMathmlNode(child) : '';
-}
+/** Chat apps put the language label and a Copy button inside the `<pre>`. */
+function unwrapCodeBlocks(html: string): string {
+  if (!/<pre[\s>]/i.test(html)) return html;
 
-function convertMathmlNode(node: Node): string {
-  if (node.nodeType === TEXT_NODE) return node.textContent?.trim() ?? '';
-  if (node.nodeType !== ELEMENT_NODE) return '';
-
-  const el = node as Element;
-  // localName strips any XML namespace prefix
-  const tag = el.localName.toLowerCase();
-
-  switch (tag) {
-    case 'math':
-    case 'mrow':
-    case 'mstyle':
-    case 'mphantom':
-      return childLatex(el);
-
-    case 'mi':
-    case 'mn':
-    case 'mo':
-      return el.textContent?.trim() ?? '';
-
-    case 'mtext':
-      return `\\text{${el.textContent?.trim() ?? ''}}`;
-
-    case 'mspace':
-      return ' ';
-
-    case 'mfrac':
-      return `\\frac{${childAt(el, 0)}}{${childAt(el, 1)}}`;
-
-    case 'msup':
-      return `{${childAt(el, 0)}}^{${childAt(el, 1)}}`;
-
-    case 'msub':
-      return `{${childAt(el, 0)}}_{${childAt(el, 1)}}`;
-
-    case 'msubsup':
-      return `{${childAt(el, 0)}}_{${childAt(el, 1)}}^{${childAt(el, 2)}}`;
-
-    case 'msqrt':
-      return `\\sqrt{${childLatex(el)}}`;
-
-    case 'mroot':
-      return `\\sqrt[${childAt(el, 1)}]{${childAt(el, 0)}}`;
-
-    case 'mfenced': {
-      const open = el.getAttribute('open') ?? '(';
-      const close = el.getAttribute('close') ?? ')';
-      const sep = el.getAttribute('separators') ?? ',';
-      const items = Array.from(el.children).map((c) => convertMathmlNode(c));
-      return `\\left${open}${items.join(sep)}\\right${close}`;
-    }
-
-    case 'mover': {
-      const base = childAt(el, 0);
-      const accent = el.children[1]?.textContent?.trim() ?? '';
-      if (accent === '→' || accent === '⃗') return `\\vec{${base}}`;
-      if (accent === '¯' || accent === '‾') return `\\overline{${base}}`;
-      return `\\overset{${accent}}{${base}}`;
-    }
-
-    case 'munder':
-      return `\\underset{${childAt(el, 1)}}{${childAt(el, 0)}}`;
-
-    case 'mtable': {
-      const rows = Array.from(el.children).map((row) =>
-        Array.from(row.children)
-          .map((c) => convertMathmlNode(c))
-          .join(' & '),
-      );
-      return `\\begin{matrix}${rows.join(' \\\\ ')}\\end{matrix}`;
-    }
-
-    default:
-      return childLatex(el);
-  }
-}
-
-function mathmlStringToLatex(mathml: string): string {
-  try {
-    const doc = new DOMParser().parseFromString(mathml, 'application/xml');
-    const mathEl = doc.querySelector('math');
-    return mathEl ? convertMathmlNode(mathEl).trim() : '';
-  } catch {
-    return '';
-  }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  let changed = false;
+  doc.querySelectorAll('pre').forEach((pre) => {
+    const code = pre.querySelectorAll('code');
+    if (code.length !== 1 || code[0]!.parentElement === pre) return;
+    pre.replaceChildren(code[0]!);
+    changed = true;
+  });
+  return changed ? doc.body.innerHTML : html;
 }
 
 // ── Shared cleanup ─────────────────────────────────────────────────────────
@@ -488,8 +431,10 @@ export function cleanWordHtml(
     );
 
   // 3. Standalone MathML (LibreOffice, or Word configured to emit MathML) → inline.
+  processed = replaceRenderedMath(processed, renderMath);
   processed = processed.replace(/<math[\s\S]*?<\/math>/gi, (mathml) => {
-    const latex = mathmlStringToLatex(mathml);
+    const math = new DOMParser().parseFromString(mathml, 'text/html').querySelector('math');
+    const latex = math ? mathmlToLatex(math) : '';
     return latex ? renderMath(latex, false) : '';
   });
 
@@ -630,9 +575,9 @@ export function stripInlineColors(html: string): string {
  * Tiptap takes the same prop via `editorProps`. No options for that reason.
  */
 export function transformPastedHTML(html: string): string {
-  if (isWordHtml(html) || hasWordMath(html)) {
-    return stripInlineColors(cleanWordHtml(html));
-  }
+  if (isWordHtml(html)) return stripInlineColors(cleanWordHtml(html));
+  html = unwrapCodeBlocks(html);
+  if (hasWordMath(html)) return stripInlineColors(cleanWordHtml(html));
   if (isGoogleDocsHtml(html)) return stripInlineColors(cleanGoogleDocsHtml(html));
   return stripInlineColors(html);
 }

@@ -4,6 +4,32 @@ All notable changes to this project are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major
 version is `0`, minor versions may change behaviour.
 
+## 0.14.0
+
+### Added
+
+- **Equations pasted from ChatGPT stay editable.** ChatGPT, like most pages with
+  maths, draws each equation twice with KaTeX, and the paste used to come out as
+  doubled LaTeX followed by loose characters. It is one math node now. Gemini's
+  `data-math` equations are read too.
+- **Code blocks from AI chats lose their toolbar.** The language label and Copy
+  button sit inside the `<pre>`, which made editors split the block apart.
+
+### Fixed
+
+- **MathML equations were often wrong.** This affects LibreOffice as well. Sums
+  and products lost their limits (`\sum_{i=1}^{n}` came out as `∑i=1n`), and
+  accents, matrices with brackets, `cases`, binomials, `\mathbb`, function names
+  and spaces inside `\text` were lost or invalid. Of 50 test formulas, 22 came
+  back unchanged before and 49 do now.
+- An equation containing `&nbsp;` in its MathML disappeared.
+
+### Notes
+
+- Output for Word, Excel, Google Sheets and Google Docs is unchanged.
+- `transformPastedHTML` grows by about 1.6 kB gzipped, to 6 kB, nearly all of it
+  the MathML converter.
+
 ## 0.13.0
 
 ### Added

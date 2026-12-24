@@ -66,7 +66,7 @@ const ESC: Record<string, string> = {
 
 // <m:accPr><m:chr> holds the accent as a combining codepoint. Word omits the
 // attribute entirely for a circumflex, so \hat doubles as the fallback.
-const ACCENT: Record<string, string> = {
+export const ACCENT: Record<string, string> = {
   '\u0300': 'grave',
   '\u0301': 'acute',
   '\u0302': 'hat',
@@ -98,9 +98,9 @@ const DELIM: Record<string, string> = {
   '\u3008': '\\langle',
   '\u3009': '\\rangle',
 };
-const delim = (ch: string): string => DELIM[ch] ?? ch;
+export const delim = (ch: string): string => DELIM[ch] ?? ch;
 
-function escText(s: string): string {
+export function escText(s: string): string {
   let o = '';
   for (const ch of s) o += UNI[ch] ?? ESC[ch] ?? ch;
   return o;
