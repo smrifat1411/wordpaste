@@ -47,7 +47,7 @@ npm install wordpaste
 # or: pnpm add wordpaste / yarn add wordpaste / bun add wordpaste
 ```
 
-6.9 kB gzipped, no dependencies, TypeScript types included.
+About 7 kB gzipped, no dependencies, TypeScript types included.
 
 Without a build step, import it from a CDN. Pin the version, because browsers
 cache the unpinned URL and keep serving an old release.
