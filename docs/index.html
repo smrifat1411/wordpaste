@@ -118,12 +118,21 @@
       .tag.wait { background: var(--tint); color: var(--quiet); }
       .after { margin-top: 1.25rem; color: var(--quiet); }
 
-      .record { margin: 0; padding: 0; list-style: none; }
-      .record li { display: grid; grid-template-columns: 8rem 1fr auto; gap: 0.25rem 2rem; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid var(--line); }
-      .record li:last-child { border-bottom: 1px solid var(--line); }
-      .record b { justify-self: start; padding: 0.2rem 0.65rem; border-radius: 5px; background: var(--tone); font-weight: 600; }
-      .record p { margin: 0; max-width: 38rem; }
-      @media (max-width: 40rem) { .record li { grid-template-columns: 1fr; } }
+      .roles { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+      .role { display: flex; flex-direction: column; gap: clamp(1.75rem, 3vw, 2.5rem); padding: clamp(1.25rem, 2.4vw, 1.75rem); border-radius: 14px; background: var(--tone); }
+      .role .logo { display: block; width: auto; height: 1.875rem; }
+      .role .logo.tiptap { height: 1.75rem; }
+      .parts { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .parts > div, .role > div:not(.parts) { flex: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+      .role h3 { margin: 0; font-size: 1.25rem; }
+      .role p { margin: 0.4rem 0 1.25rem; }
+      .role pre, .role blockquote, .entry { box-sizing: border-box; width: 100%; margin: auto 0 1.25rem; padding: 0.875rem 1rem; border-radius: 6px; background: var(--sheet); overflow-x: auto; }
+      .role pre { font-size: 0.8125rem; line-height: 1.6; }
+      .role blockquote { font-size: 1.0625rem; line-height: 1.4; }
+      .entry span { display: block; margin-bottom: 0.25rem; color: var(--quiet); font-size: 0.875rem; }
+      .fine { margin: 1rem 0 0; color: var(--quiet); font-size: 0.875rem; }
+      @media (max-width: 60rem) { .roles { grid-template-columns: minmax(0, 1fr); } }
+      @media (max-width: 40rem) { .parts { grid-template-columns: minmax(0, 1fr); } }
       .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.5rem 2.5rem; margin: 0; }
       .limits dt { padding-top: 1rem; border-top: 1px solid var(--ink); font-weight: 600; font-size: 1.125rem; }
       .limits dd { margin: 0.4rem 0 0; color: var(--quiet); }
@@ -478,14 +487,39 @@ new Editor({
 
         <section class="block">
           <header class="head">
-            <h2>In Tiptap and Lexical</h2>
-            <p>wordpaste is an independent project. This is where the editors' own projects have picked it up.</p>
+            <h2>In Lexical and Tiptap</h2>
+            <p>Accepted by the people who run them.</p>
           </header>
-          <ol class="record">
-            <li class="blue"><b>Tiptap</b><p>wordpaste is in Awesome Tiptap, the list of community extensions the Tiptap team keeps.</p><a href="https://github.com/ueberdosis/awesome-tiptap#community-extensions">August 2026</a></li>
-            <li class="lilac"><b>Lexical</b><p>Lexical ships its own import for Word lists. The author of wordpaste wrote it.</p><a href="https://github.com/facebook/lexical/pull/9082">Version 0.50</a></li>
-            <li class="lilac"><b>Lexical</b><p>Lexical added a way to clean HTML during a paste, and named wordpaste as an example of what it is for.</p><a href="https://github.com/facebook/lexical/pull/9312">Version 0.53</a></li>
-          </ol>
+          <div class="roles">
+            <article class="role lilac">
+              <picture><source srcset="./logos/lexical-dark.svg" media="(prefers-color-scheme: dark)" /><img class="logo lexical" src="./logos/lexical.svg" width="134" height="30" alt="Lexical" /></picture>
+              <div class="parts">
+                <div>
+                  <h3>Lists from Word</h3>
+                  <p>Ships with Lexical since 0.50. Written by the author of wordpaste.</p>
+                  <pre>import { WordListImportExtension }
+  from '@lexical/list';</pre>
+                  <a href="https://github.com/facebook/lexical/pull/9082">Read the change</a>
+                </div>
+                <div>
+                  <h3>A place to plug in</h3>
+                  <p>Added in Lexical 0.53 for libraries like this one.</p>
+                  <blockquote>“off-the-shelf HTML normalization code such as wordpaste”</blockquote>
+                  <a href="https://github.com/facebook/lexical/pull/9312">Read the change</a>
+                </div>
+              </div>
+            </article>
+            <article class="role blue">
+              <picture><source srcset="./logos/tiptap-dark.svg" media="(prefers-color-scheme: dark)" /><img class="logo tiptap" src="./logos/tiptap.svg" width="126" height="30" alt="Tiptap" /></picture>
+              <div>
+                <h3>On the team's own list</h3>
+                <p>A community extension in Awesome Tiptap since August 2026.</p>
+                <div class="entry"><span>Community extensions</span><b>wordpaste</b> by @smrifat1411</div>
+                <a href="https://github.com/ueberdosis/awesome-tiptap#community-extensions">See the list</a>
+              </div>
+            </article>
+          </div>
+          <p class="fine">wordpaste is independent of both projects. Logos belong to their owners.</p>
         </section>
 
         <section class="block">
