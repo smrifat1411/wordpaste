@@ -8,6 +8,7 @@
   --ground: #fff; --tint: #f5f5fb; --sheet: #fff;
   --ink: #15171a; --quiet: #5c6169; --line: #e3e4e9;
   --accent: #0a7a55; --on-accent: #fff; --bad: #b3372b;
+  --button: #cbebd8; --on-button: #17382a;
   /* One pastel per source, the same from the demo to the table. */
   --blue: #e7effc; --sky: #e2f2f8; --green: #e4f4ea; --mint: #e3f3f0;
   --rose: #fceae7; --lilac: #eeeafb; --sand: #fbf2da; --grey: #f1f2f5;
@@ -20,6 +21,7 @@
     --ground: #131417; --tint: #1a1b21; --sheet: #131417;
     --ink: #ececef; --quiet: #a0a3ad; --line: #2c2e36;
     --accent: #5cc796; --on-accent: #0d1512; --bad: #f08d82;
+    --button: #a9dcbf; --on-button: #17382a;
     --blue: #1d2838; --sky: #1a2c34; --green: #1b2e25; --mint: #1a2d2b;
     --rose: #35231f; --lilac: #29253a; --sand: #312a1b; --grey: #202229;
     --soft: #b9bcc5; --yes: #8fdcb5; --no: #f3a99f;
@@ -68,8 +70,8 @@ p code, li code, td code, dd code, summary code { overflow-wrap: anywhere; }
 pre.code { margin: 0 0 1.25rem; padding: 1.25rem 1.375rem; background: var(--tint); border-radius: 6px; overflow-x: auto; line-height: 1.7; tab-size: 2; }
 pre.code mark { background: none; color: var(--accent); font-weight: 600; }
 
-.button { display: inline-block; padding: 0.7rem 1.25rem; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 500; font-size: 0.9375rem; text-decoration: none; }
-.button:hover { color: var(--on-accent); background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.button { display: inline-block; padding: 0.7rem 1.25rem; border-radius: 6px; background: var(--button); color: var(--on-button); font-weight: 500; font-size: 0.9375rem; text-decoration: none; }
+.button:hover { color: var(--on-button); background: color-mix(in srgb, var(--button) 90%, var(--on-button)); }
 .install { display: inline-flex; align-items: center; gap: 1rem; padding: 0.7rem 1rem; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--ink); font: 400 0.875rem/1.45 var(--mono); cursor: pointer; }
 .install span { font-family: var(--sans); color: var(--quiet); }
 .install:hover { border-color: var(--quiet); }
