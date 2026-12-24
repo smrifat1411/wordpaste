@@ -29,5 +29,14 @@ chatgpt-chrome.html
   Captured by the wordpaste author on 2026-12-25 by copying in Chrome. The
   message is ChatGPT's own markup, from soags/chatgpt-smart-export,
   __fixtures__/assistant_dom.html, with a paragraph and two KaTeX equations
-  added after it. ChatGPT's stylesheet was not loaded for the copy.
+  added after it. This is ChatGPT's older layout, which still had MathML; the
+  current one is ai-chat/chatgpt-math.html. ChatGPT's stylesheet was not loaded for the copy.
   MIT License. Copyright (c) the chatgpt-smart-export authors.
+
+ai-chat/
+  Clipboard payloads copied out of public ChatGPT, Claude and Gemini share pages
+  on 2026-08-25. From JackUait/blok, test/fixtures/ai-chat, unmodified. The
+  excerpts were trimmed there, and the Claude files have no style attributes.
+  Blok, Copyright 2025-2026 JackUait. Apache License 2.0, see ai-chat/LICENSE.
+  Blok includes software originally developed by CodeX as Editor.js, Copyright
+  2015-2025 CodeX, under the same licence.

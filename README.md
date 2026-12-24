@@ -4,7 +4,7 @@
 [![CI](https://github.com/smrifat1411/wordpaste/actions/workflows/ci.yml/badge.svg)](https://github.com/smrifat1411/wordpaste/actions/workflows/ci.yml)
 [![MIT license](https://img.shields.io/npm/l/wordpaste.svg)](./LICENSE)
 
-Cleans the HTML that Word, Google Docs, Excel and ChatGPT put on the clipboard,
+Cleans the HTML that Word, Google Docs, Excel and AI chats put on the clipboard,
 so it pastes properly into a web editor. Equations stay editable, as LaTeX.
 
 **[Try it with your own document](https://smrifat1411.github.io/wordpaste/)**
@@ -40,14 +40,14 @@ npm install wordpaste
 # or: pnpm add wordpaste / yarn add wordpaste / bun add wordpaste
 ```
 
-6 kB gzipped, no dependencies, TypeScript types included.
+6.3 kB gzipped, no dependencies, TypeScript types included.
 
 Without a build step, import it from a CDN. Pin the version, because browsers
 cache the unpinned URL and keep serving an old release.
 
 ```html
 <script type="module">
-  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.0';
+  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.1';
 </script>
 ```
 
@@ -259,10 +259,13 @@ document.querySelectorAll('[data-latex]').forEach((el) => {
 | Google Docs | Yes | No | Not yet |
 | LibreOffice Writer | Yes | Yes | Not yet |
 | Outlook | Yes | | Not yet |
-| ChatGPT | Equations and code blocks | Yes | ChatGPT markup, copied in Chrome |
-| Gemini, and pages using KaTeX | Equations and code blocks | Yes | Not yet |
+| ChatGPT, Claude | Equations and code blocks | Yes | Chrome |
+| Gemini | Equations and code blocks | Yes | Chrome, code blocks only |
+| DeepSeek, Grok | Equations and code blocks | Yes | Not yet |
+| Doubao, Qwen | Equations | Yes | Not yet |
+| Kimi | Code blocks | No | Not yet |
 
-"Not yet" means the tests use HTML I wrote by hand. If you use one of those
+"Not yet" means the tests use HTML I wrote by hand or took from the page's code. If you use one of those
 apps, the raw clipboard HTML in an issue would help a lot.
 
 **Kept:** bold, italic, underline, superscript, subscript, links, lists, tables,
@@ -276,9 +279,11 @@ A few things worth knowing:
 - **Lists.** Word pastes each item as a paragraph with the number typed in.
   wordpaste turns them back into nested `<ol>` and `<ul>`, with the numbering
   style and start value.
-- **AI chats.** ChatGPT draws each equation twice, so a plain paste gives you the
-  equation plus its loose characters. wordpaste leaves one editable equation. It
-  also drops the language label and Copy button from code blocks.
+- **AI chats.** They draw equations out of loose characters, and that is what a
+  plain paste gives you. wordpaste finds the LaTeX or MathML behind them and
+  leaves one editable equation. It also drops the language label and Copy button
+  from code blocks. Other sites that use KaTeX with MathML work the same way.
+  Kimi copies only the characters, so its equations cannot be recovered.
 - **Alignment.** It is kept as `style="text-align:…"`, but your editor has to
   accept that. In Tiptap, add
   [`@tiptap/extension-text-align`](https://tiptap.dev/docs/editor/extensions/functionality/textalign).

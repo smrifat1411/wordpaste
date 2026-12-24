@@ -63,6 +63,18 @@ describe('equations copied from a page that renders them with KaTeX', () => {
     expect(transformPastedHTML(own)).toBe(own);
   });
 
+  it("reads Doubao's copy text, and ignores copy text that is not maths", () => {
+    const span = (t: string) => `<p><span data-custom-copy-text="${t}"><b>x</b></span></p>`;
+    expect(latexOf(span(String.raw`\(x^2\)`))).toBe('x^2');
+    expect(transformPastedHTML(span('hello'))).toBe(span('hello'));
+  });
+
+  it('reads LaTeX written straight into <math>, as Qwen does', () => {
+    expect(
+      latexOf(String.raw`<span class="katex"><math>\frac{a}{b}</math><i>ab</i></span>`),
+    ).toBe(String.raw`\frac{a}{b}`);
+  });
+
   it('keeps an equation whose MathML contains &nbsp;', () => {
     expect(latexOf('<math><mi>a</mi><mtext>&nbsp;or&nbsp;</mtext><mi>b</mi></math>')).toBe(
       String.raw`a\text{ or }b`,
@@ -77,6 +89,28 @@ describe('code blocks', () => {
         '<pre><div><div>python</div><button>Copy code</button><div><code class="language-python">a\n  b</code></div></div></pre>',
       ),
     ).toBe('<pre><code class="language-python">a\n  b</code></pre>');
+  });
+
+  it('drops a header that sits beside the <pre>', () => {
+    expect(
+      transformPastedHTML(
+        '<div class="md-code-block"><div><span>bash</span><div>Copy</div></div><pre>pwd\n</pre></div>',
+      ),
+    ).toBe('<pre>pwd\n</pre>');
+    expect(
+      transformPastedHTML(
+        '<div><div>bash<button>Copy</button></div><div><pre><code>pwd</code></pre></div></div>',
+      ),
+    ).toBe('<pre><code>pwd</code></pre>');
+  });
+
+  it('keeps text near code when there is no toolbar', () => {
+    for (const html of [
+      '<div>Figure 1<pre><code>a</code></pre></div>',
+      '<ul><li>Run this<pre><code>a</code></pre></li></ul>',
+      '<div><p>Intro</p><pre><code>a</code></pre><button>Send</button></div>',
+    ])
+      expect(transformPastedHTML(html)).toBe(html);
   });
 
   it('leaves a <pre> with one <code> per line alone', () => {

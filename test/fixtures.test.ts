@@ -70,7 +70,7 @@ describe('real clipboard dumps', () => {
     );
   });
 
-  it('ChatGPT in Chrome: equations and code arrive whole', () => {
+  it('ChatGPT, older layout: equations and code arrive whole', () => {
     const out = transformPastedHTML(fixture('chatgpt-chrome'));
     expect(out.match(/data-latex="[^"]*"/g)).toEqual([
       'data-latex="e^{i\\pi }+1=0"',
@@ -80,5 +80,31 @@ describe('real clipboard dumps', () => {
     expect(out).not.toMatch(/katex|font-|color/);
     expect(out).toMatch(/<pre[^>]*><code class="whitespace-pre! language-ts">/);
     expect(out).toContain('<table');
+  });
+
+  it('ChatGPT: every equation comes back as the LaTeX it was written in', () => {
+    const out = transformPastedHTML(fixture('ai-chat/chatgpt-math'));
+    expect(out.match(/data-latex=/g)).toHaveLength(26);
+    expect(out).toContain('data-latex="y = \\left(\\frac{a^2 - 1}{2}\\right)^2."');
+    expect(out).not.toContain('katex');
+  });
+
+  it('Claude: equations are rebuilt from MathML, once each', () => {
+    const out = transformPastedHTML(fixture('ai-chat/claude-math'));
+    expect(out.match(/data-latex=/g)).toHaveLength(4);
+    expect(out).toContain('\\frac{n}{p}');
+    expect(out).not.toContain('katex');
+  });
+
+  it('Claude and Gemini: the language label and buttons around code go', () => {
+    const claude = transformPastedHTML(fixture('ai-chat/claude-code'));
+    expect(claude.match(/<pre/g)).toHaveLength(2);
+    expect(claude).not.toContain('>python<');
+    expect(claude).toContain('Output for that example:');
+
+    const gemini = transformPastedHTML(fixture('ai-chat/gemini-response'));
+    expect(gemini).not.toMatch(/SQL|code-block/);
+    expect(gemini).toContain('SELECT');
+    expect(gemini).toContain('<table data-path-to-node');
   });
 });

@@ -233,5 +233,7 @@ function convert(el: Element): string {
 /** LaTeX for a `<math>` element: its own TeX source if it kept one, else rebuilt. */
 export function mathmlToLatex(math: Element): string {
   const source = math.querySelector('annotation[encoding="application/x-tex"]');
-  return (source?.textContent ?? row(math)).trim();
+  // Qwen writes the LaTeX straight into <math>, as text.
+  const text = math.children.length ? row(math) : (math.textContent ?? '');
+  return (source?.textContent ?? text).trim();
 }

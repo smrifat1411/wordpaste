@@ -4,6 +4,29 @@ All notable changes to this project are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major
 version is `0`, minor versions may change behaviour.
 
+## 0.14.1
+
+### Fixed
+
+- **Equations from the current ChatGPT were still broken in 0.14.0.** ChatGPT no
+  longer sends MathML; it keeps the LaTeX in `data-math-source`, which is read
+  now. On a real copy with 26 equations, 0.14.0 recovered none and this release
+  recovers all of them.
+- **Code blocks from Claude, Gemini and DeepSeek** left their language label, and
+  sometimes "Copy", as a line of text above the code.
+
+### Added
+
+- Equations from Doubao and Qwen.
+- This adds 0.3 kB gzipped, for 6.3 kB in total.
+
+### Known gaps
+
+- Kimi puts only the drawn characters on the clipboard, so its equations cannot
+  be recovered. Its code blocks are cleaned.
+- DeepSeek, Grok, Doubao, Qwen and Kimi are tested on page markup, not on a real
+  copy.
+
 ## 0.14.0
 
 ### Added

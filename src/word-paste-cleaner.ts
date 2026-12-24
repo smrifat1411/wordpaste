@@ -30,7 +30,9 @@ import { ommlToLatex, mathNodeHtml } from './omml-to-latex.js';
 const TEXT_NODE = 3;
 const ELEMENT_NODE = 1;
 
-const GEMINI_MATH = /class="[^"]*\bmath-(?:inline|block)\b[^>]*\sdata-math=/;
+// Chat apps that leave the LaTeX in an attribute: ChatGPT, Gemini, Doubao.
+const MATH_SOURCE =
+  /\sdata-math-source=|class="[^"]*\bmath-(?:inline|block)\b[^>]*\sdata-math=|\s(?:data-custom-)?copy-text="\s*(?:\\[([]|\$)/;
 
 /** Emits the markup for one equation. `block` is true for display equations. */
 export type RenderMath = (latex: string, block: boolean) => string;
@@ -60,33 +62,53 @@ export function isWordHtml(html: string): boolean {
  * figures arrive in the same `clipboardData.files` list, indistinguishable.
  */
 export function hasWordMath(html: string): boolean {
-  return /<m:oMath|\[if gte msEquation|<math[\s>]/i.test(html) || GEMINI_MATH.test(html);
+  return /<m:oMath|\[if gte msEquation|<math[\s>]/i.test(html) || MATH_SOURCE.test(html);
 }
 
 // ── Rendered maths and code blocks ─────────────────────────────────────────
 
 /**
- * ChatGPT, Claude and most pages with maths draw each equation twice with KaTeX:
- * hidden MathML, then the visible glyphs. Gemini keeps the source in `data-math`.
- * Swap the whole thing for one math node, or the reader gets the equation plus
- * its loose characters.
+ * Pages draw equations with KaTeX, whose glyphs are useless as text. Next to them
+ * is the LaTeX in an attribute (ChatGPT, Gemini, Doubao), or MathML (Claude,
+ * DeepSeek, Grok). Swap the whole thing for one math node. Kimi sends the glyphs
+ * and nothing else, so there is no equation to recover there.
  */
-const RENDERED_MATH = '.katex-display, .katex, .math-block[data-math], .math-inline[data-math]';
+const RENDERED_MATH =
+  '[data-math-source], .math-block[data-math], .math-inline[data-math], ' +
+  '[data-custom-copy-text], [copy-text], .katex-display, .katex';
+
+function latexOf(el: Element): string {
+  const source = el.getAttribute('data-math-source') ?? el.getAttribute('data-math');
+  if (source) return source.trim();
+
+  const copy = el.getAttribute('data-custom-copy-text') ?? el.getAttribute('copy-text') ?? '';
+  const delimited = /^\s*(?:\\\(|\\\[|\${1,2})([\s\S]+?)(?:\\\)|\\\]|\${1,2})\s*$/.exec(copy);
+  if (delimited) return delimited[1]!.trim();
+
+  const math = el.querySelector('math');
+  return math ? mathmlToLatex(math) : '';
+}
 
 function replaceRenderedMath(html: string, renderMath: RenderMath): string {
-  if (!/\bkatex\b/.test(html) && !GEMINI_MATH.test(html)) return html;
+  if (!/\bkatex\b/.test(html) && !MATH_SOURCE.test(html)) return html;
 
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll(RENDERED_MATH).forEach((el) => {
-    if (el.parentElement?.closest(RENDERED_MATH)) return;
-    const math = el.querySelector('math');
-    const latex = el.getAttribute('data-math') ?? (math ? mathmlToLatex(math) : '');
+    if (!doc.contains(el)) return;
+    const latex = latexOf(el);
     if (latex) el.outerHTML = renderMath(latex, false);
   });
   return doc.body.innerHTML;
 }
 
-/** Chat apps put the language label and a Copy button inside the `<pre>`. */
+// Gemini, DeepSeek, Kimi, Claude.
+const CODE_BOX =
+  'code-block, .md-code-block, .segment-code, [role="group"][aria-label="Code"], [role="group"][aria-label$=" code"]';
+
+/**
+ * Chat apps put a language label and a Copy button around the code, or inside the
+ * `<pre>` itself. Keep the code and drop the rest.
+ */
 function unwrapCodeBlocks(html: string): string {
   if (!/<pre[\s>]/i.test(html)) return html;
 
@@ -94,11 +116,29 @@ function unwrapCodeBlocks(html: string): string {
   let changed = false;
   doc.querySelectorAll('pre').forEach((pre) => {
     const code = pre.querySelectorAll('code');
-    if (code.length !== 1 || code[0]!.parentElement === pre) return;
-    pre.replaceChildren(code[0]!);
-    changed = true;
+    if (code.length === 1 && code[0]!.parentElement !== pre) {
+      pre.replaceChildren(code[0]!);
+      changed = true;
+    }
+
+    const box = pre.closest(CODE_BOX) ?? toolbarBox(pre);
+    if (box && box.querySelectorAll('pre').length === 1) {
+      box.replaceWith(pre);
+      changed = true;
+    }
   });
   return changed ? doc.body.innerHTML : html;
+}
+
+/** The nearest `<div>` that holds this code, a button, and at most a short label. */
+function toolbarBox(pre: Element): Element | null {
+  let box = pre.parentElement;
+  while (box?.tagName === 'DIV' && !box.querySelector('button, [role="button"]'))
+    box = box.parentElement;
+  if (box?.tagName !== 'DIV' || box.querySelector('p, ul, ol, table, img, h1, h2, h3, h4, h5, h6'))
+    return null;
+  const around = (box.textContent ?? '').length - (pre.textContent ?? '').length;
+  return around <= 40 ? box : null;
 }
 
 // ── Shared cleanup ─────────────────────────────────────────────────────────
