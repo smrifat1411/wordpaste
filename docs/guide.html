@@ -55,7 +55,7 @@
         </ul>
       </nav>
 
-      <article>
+      <main>
         <h1>Guide</h1>
         <p class="lead">
           Your editor has one place where pasted HTML comes in. Put
@@ -64,16 +64,17 @@
         </p>
 
         <h2 id="install">Install</h2>
-        <pre class="code"><code>npm install wordpaste</code></pre>
+        <pre class="code" tabindex="0"><code>npm install wordpaste</code></pre>
         <p>pnpm, yarn and bun work the same way. Without a build step, import it from a CDN and keep the version in the URL:</p>
-        <pre class="code"><code>&lt;script type="module"&gt;
+        <pre class="code" tabindex="0"><code>&lt;script type="module"&gt;
   import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.1';
 &lt;/script&gt;</code></pre>
 
         <h2 id="editors">Add it to your editor</h2>
+        <p>Every example below also needs <code>import { transformPastedHTML } from 'wordpaste'</code> at the top of the file.</p>
 
         <h3 id="tiptap">Tiptap</h3>
-        <pre class="code"><code>import { Editor } from '@tiptap/core';
+        <pre class="code" tabindex="0"><code>import { Editor } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { transformPastedHTML } from 'wordpaste';
 
@@ -92,13 +93,13 @@ new Editor({
         <p><a href="./examples/tiptap.html">Run the Tiptap example</a></p>
 
         <h3 id="prosemirror">ProseMirror</h3>
-        <pre class="code"><code>new EditorView(element, { state, transformPastedHTML });</code></pre>
+        <pre class="code" tabindex="0"><code>new EditorView(element, { state, transformPastedHTML });</code></pre>
         <p><a href="./examples/prosemirror.html">Run the ProseMirror example</a></p>
 
         <h3 id="react-vue">React, Next.js and Vue</h3>
         <p>wordpaste goes into the editor, not the framework, so the <code>editorProps</code> line is the same.</p>
         <p>React:</p>
-        <pre class="code"><code>// React — @tiptap/react
+        <pre class="code" tabindex="0"><code>// React — @tiptap/react
 'use client';
 
 import { useEditor, EditorContent } from '@tiptap/react';
@@ -114,7 +115,7 @@ export function WordEditor() {
   return &lt;EditorContent editor={editor} /&gt;;
 }</code></pre>
         <p>Vue:</p>
-        <pre class="code"><code>&lt;!-- Vue 3 — @tiptap/vue-3 --&gt;
+        <pre class="code" tabindex="0"><code>&lt;!-- Vue 3 — @tiptap/vue-3 --&gt;
 &lt;script setup&gt;
 import { useEditor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
@@ -134,7 +135,7 @@ const editor = useEditor({
 
         <h3 id="lexical">Lexical</h3>
         <p>Lexical has no paste option, so handle its paste command.</p>
-        <pre class="code"><code>import { PASTE_COMMAND, COMMAND_PRIORITY_HIGH, $getRoot, $insertNodes } from 'lexical';
+        <pre class="code" tabindex="0"><code>import { PASTE_COMMAND, COMMAND_PRIORITY_HIGH, $getRoot, $insertNodes } from 'lexical';
 import { $generateNodesFromDOM } from '@lexical/html';
 import { transformPastedHTML } from 'wordpaste';
 
@@ -159,7 +160,7 @@ editor.registerCommand(
 
         <h3 id="quill">Quill</h3>
         <p>Extend the clipboard module. The matcher turns each equation into Quill's own formula, which needs KaTeX on the page as <code>window.katex</code>.</p>
-        <pre class="code"><code>import Quill from 'quill';
+        <pre class="code" tabindex="0"><code>import Quill from 'quill';
 import { transformPastedHTML } from 'wordpaste';
 
 const Clipboard = Quill.import('modules/clipboard');
@@ -183,7 +184,7 @@ new Quill('#editor', {
         <p><a href="./examples/quill.html">Run the Quill example</a></p>
 
         <h3 id="tinymce">TinyMCE</h3>
-        <pre class="code"><code>tinymce.init({
+        <pre class="code" tabindex="0"><code>tinymce.init({
   selector: '#editor',
   paste_preprocess: (editor, args) =&gt; {
     args.content = transformPastedHTML(args.content);
@@ -192,7 +193,7 @@ new Quill('#editor', {
         <p>Equations are kept and show as LaTeX text until <a href="#equations">something draws them</a>.</p>
 
         <h3 id="ckeditor">CKEditor 5</h3>
-        <pre class="code"><code>editor.editing.view.document.on('clipboardInput', (evt, data) =&gt; {
+        <pre class="code" tabindex="0"><code>editor.editing.view.document.on('clipboardInput', (evt, data) =&gt; {
   if (typeof data.content === 'string') {
     data.content = transformPastedHTML(data.content);
   }
@@ -200,7 +201,7 @@ new Quill('#editor', {
         <p>Leave out the <code>PasteFromOffice</code> plugin, which would clean the paste a second time. To keep equations, allow <code>span[data-type][data-latex]</code> in General HTML Support.</p>
 
         <h3 id="froala">Froala</h3>
-        <pre class="code"><code>new FroalaEditor('#editor', {
+        <pre class="code" tabindex="0"><code>new FroalaEditor('#editor', {
   wordPasteModal: false,
   events: {
     'paste.beforeCleanup': (html) =&gt; transformPastedHTML(html),
@@ -210,7 +211,7 @@ new Quill('#editor', {
 
         <h3 id="plate">Plate</h3>
         <p>Add a plugin of the same shape as Plate's <code>DocxPlugin</code>, and leave that one out.</p>
-        <pre class="code"><code>createSlatePlugin({
+        <pre class="code" tabindex="0"><code>createSlatePlugin({
   key: 'wordpaste',
   inject: {
     plugins: {
@@ -223,7 +224,7 @@ new Quill('#editor', {
         <p>Equations need a deserializer rule in your maths plugin.</p>
 
         <h3 id="blocknote">BlockNote</h3>
-        <pre class="code"><code>useCreateBlockNote({
+        <pre class="code" tabindex="0"><code>useCreateBlockNote({
   pasteHandler: ({ event, editor, defaultPasteHandler }) =&gt; {
     const html = event.clipboardData?.getData('text/html');
     if (!html) return defaultPasteHandler();
@@ -234,17 +235,17 @@ new Quill('#editor', {
         <p>BlockNote has no maths block, so equations are dropped.</p>
 
         <h3 id="milkdown">Milkdown</h3>
-        <pre class="code"><code>ctx.update(editorViewOptionsCtx, (prev) =&gt; ({ ...prev, transformPastedHTML }));</code></pre>
+        <pre class="code" tabindex="0"><code>ctx.update(editorViewOptionsCtx, (prev) =&gt; ({ ...prev, transformPastedHTML }));</code></pre>
         <p>This needs <code>@milkdown/plugin-clipboard</code> 7.19.2 or later. For equations, map the span to Milkdown's <code>math_inline</code> in a parse rule.</p>
 
         <h3 id="trix">Trix</h3>
-        <pre class="code"><code>addEventListener('trix-before-paste', (event) =&gt; {
+        <pre class="code" tabindex="0"><code>addEventListener('trix-before-paste', (event) =&gt; {
   if (event.paste.html) event.paste.html = transformPastedHTML(event.paste.html);
 });</code></pre>
         <p>Trix drops equations.</p>
 
         <h3 id="vanilla">No library</h3>
-        <pre class="code"><code>element.addEventListener('paste', (event) =&gt; {
+        <pre class="code" tabindex="0"><code>element.addEventListener('paste', (event) =&gt; {
   const html = event.clipboardData.getData('text/html');
   if (!html) return;
 
@@ -259,40 +260,38 @@ new Quill('#editor', {
 
         <h2 id="equations">Show equations</h2>
         <p>An equation comes out as a <code>span</code> that holds its LaTeX:</p>
-        <pre class="code"><code>&lt;span data-type="inline-math" data-latex="\frac{a}{b}"&gt;\frac{a}{b}&lt;/span&gt;</code></pre>
+        <pre class="code" tabindex="0"><code>&lt;span data-type="inline-math" data-latex="\frac{a}{b}"&gt;\frac{a}{b}&lt;/span&gt;</code></pre>
         <p>If you see <code>\frac{a}{b}</code> on the page, the conversion worked and nothing is drawing it yet. In Tiptap, <code>@tiptap/extension-mathematics</code> reads this span as it is. Anywhere else, use <a href="https://katex.org">KaTeX</a>:</p>
-        <pre class="code"><code>document.querySelectorAll('[data-latex]').forEach((el) =&gt; {
-  katex.render(el.dataset.latex, el, {
-    displayMode: el.dataset.type === 'block-math',
-    throwOnError: false,
-  });
+        <pre class="code" tabindex="0"><code>document.querySelectorAll('[data-latex]').forEach((el) =&gt; {
+  katex.render(el.dataset.latex, el, { throwOnError: false });
 });</code></pre>
+        <p>Every equation comes out inline, also one that stood on its own line. That keeps it in the text it belongs to. Your editor's maths tool can turn it into a block.</p>
 
         <h2 id="changes">What it changes</h2>
         <h3>Lists from Word</h3>
-        <div class="pair"><figure><figcaption>Pasted</figcaption><pre class="code"><code>&lt;p class=MsoListParagraph style='mso-list:l0 level1 lfo1'&gt;
+        <div class="pair"><figure><figcaption>Pasted</figcaption><pre class="code" tabindex="0"><code>&lt;p class=MsoListParagraph style='mso-list:l0 level1 lfo1'&gt;
   &lt;span style='mso-list:Ignore'&gt;1.&amp;nbsp;&amp;nbsp;&lt;/span&gt;Measure the pipe&lt;o:p&gt;&lt;/o:p&gt;
 &lt;/p&gt;
 &lt;p class=MsoListParagraph style='mso-list:l0 level1 lfo1'&gt;
   &lt;span style='mso-list:Ignore'&gt;2.&amp;nbsp;&amp;nbsp;&lt;/span&gt;Read the chart&lt;o:p&gt;&lt;/o:p&gt;
-&lt;/p&gt;</code></pre></figure><figure><figcaption>Cleaned</figcaption><pre class="code"><code>&lt;ol&gt;
+&lt;/p&gt;</code></pre></figure><figure><figcaption>Cleaned</figcaption><pre class="code" tabindex="0"><code>&lt;ol&gt;
   &lt;li&gt;Measure the pipe&lt;/li&gt;
   &lt;li&gt;Read the chart&lt;/li&gt;
 &lt;/ol&gt;</code></pre></figure></div>
         <p>Nested levels, bullets, lettered and roman numbering, and the start number are kept.</p>
 
         <h3>Equations</h3>
-        <div class="pair"><figure><figcaption>Pasted</figcaption><pre class="code"><code>&lt;m:oMath&gt;&lt;m:r&gt;v=&lt;/m:r&gt;&lt;m:f&gt;
+        <div class="pair"><figure><figcaption>Pasted</figcaption><pre class="code" tabindex="0"><code>&lt;m:oMath&gt;&lt;m:r&gt;v=&lt;/m:r&gt;&lt;m:f&gt;
   &lt;m:num&gt;&lt;m:r&gt;d&lt;/m:r&gt;&lt;/m:num&gt;
   &lt;m:den&gt;&lt;m:r&gt;t&lt;/m:r&gt;&lt;/m:den&gt;
-&lt;/m:f&gt;&lt;/m:oMath&gt;</code></pre></figure><figure><figcaption>Cleaned</figcaption><pre class="code"><code>&lt;span data-type="inline-math"
+&lt;/m:f&gt;&lt;/m:oMath&gt;</code></pre></figure><figure><figcaption>Cleaned</figcaption><pre class="code" tabindex="0"><code>&lt;span data-type="inline-math"
   data-latex="v=\frac{d}{t}"&gt;v=\frac{d}{t}&lt;/span&gt;</code></pre></figure></div>
         <p>The same output comes from Word's OMML, from MathML in LibreOffice and Claude, and from the LaTeX that ChatGPT and Gemini keep in an attribute.</p>
 
         <h3>Tables from Excel</h3>
         <p>Excel describes each cell in a stylesheet at the top of the paste. wordpaste moves that onto the cell.</p>
-        <div class="pair"><figure><figcaption>Pasted</figcaption><pre class="code"><code>&lt;style&gt;.xl66 {font-weight:700; text-align:right;}&lt;/style&gt;
-&lt;td class=xl66&gt;2,900&lt;/td&gt;</code></pre></figure><figure><figcaption>Cleaned</figcaption><pre class="code"><code>&lt;td style="text-align:right"&gt;&lt;strong&gt;2,900&lt;/strong&gt;&lt;/td&gt;</code></pre></figure></div>
+        <div class="pair"><figure><figcaption>Pasted</figcaption><pre class="code" tabindex="0"><code>&lt;style&gt;.xl66 {font-weight:700; text-align:right;}&lt;/style&gt;
+&lt;td class=xl66&gt;2,900&lt;/td&gt;</code></pre></figure><figure><figcaption>Cleaned</figcaption><pre class="code" tabindex="0"><code>&lt;td style="text-align:right"&gt;&lt;strong&gt;2,900&lt;/strong&gt;&lt;/td&gt;</code></pre></figure></div>
 
         <h3>Text</h3>
         <ul>
@@ -306,7 +305,7 @@ new Quill('#editor', {
 
         <h2 id="stored">Clean stored content</h2>
         <p>If Word HTML is already in your database, the same function cleans it. Node has no <code>DOMParser</code>, so borrow one from jsdom:</p>
-        <pre class="code"><code>import { JSDOM } from 'jsdom';
+        <pre class="code" tabindex="0"><code>import { JSDOM } from 'jsdom';
 import { transformPastedHTML } from 'wordpaste';
 
 globalThis.DOMParser = new JSDOM().window.DOMParser;
@@ -320,7 +319,7 @@ for (const post of posts) {
 
         <h2 id="docx">Read a .docx</h2>
         <p>A <code>.docx</code> is a zip file with the text in <code>word/document.xml</code>. <code>ommlToLatex</code> turns each equation in it into LaTeX:</p>
-        <pre class="code"><code>import JSZip from 'jszip';
+        <pre class="code" tabindex="0"><code>import JSZip from 'jszip';
 import { ommlToLatex } from 'wordpaste';
 
 const zip = await JSZip.loadAsync(file);
@@ -332,7 +331,7 @@ formulas.map(ommlToLatex); // ['\\frac{a}{b}', …]</code></pre>
 
         <h2 id="security">Security</h2>
         <p>wordpaste cleans formatting. It does not make HTML safe: <code>&lt;script&gt;</code> tags, <code>onclick</code> handlers and <code>javascript:</code> links pass through. Tiptap, ProseMirror and Lexical drop those themselves. If you insert the output with <code>innerHTML</code> or <code>insertHTML</code>, sanitise it:</p>
-        <pre class="code"><code>element.innerHTML = DOMPurify.sanitize(transformPastedHTML(html), {
+        <pre class="code" tabindex="0"><code>element.innerHTML = DOMPurify.sanitize(transformPastedHTML(html), {
   ADD_ATTR: ['data-latex', 'data-type'],
 });</code></pre>
 
@@ -342,7 +341,7 @@ formulas.map(ommlToLatex); // ['\\frac{a}{b}', …]</code></pre>
           <div><dt><code>ommlToLatex(omml)</code></dt><dd>Returns the LaTeX for one Word equation, or an empty string if it cannot read it.</dd></div>
           <div><dt><code>hasWordMath(html)</code></dt><dd>Returns <code>true</code> if the paste has equations it can convert. Don't use it to skip pasted images: Word sends pictures of the equations together with the writer's real figures.</dd></div>
         </dl>
-      </article>
+      </main>
     </div>
 
     <footer class="foot">

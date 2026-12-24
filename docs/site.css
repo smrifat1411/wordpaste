@@ -96,9 +96,9 @@ table.sheet { width: 100%; border-collapse: collapse; font-size: 1rem; }
 
 details { border-top: 1px solid var(--line); }
 details:last-of-type { border-bottom: 1px solid var(--line); }
-summary { padding-block: 1.05rem; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1.5rem; }
+summary { padding-block: 1.05rem; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; list-style: none; position: relative; padding-right: 2.5rem; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: '+'; font-weight: 400; color: var(--quiet); }
+summary::after { content: '+'; position: absolute; right: 0; top: 1.05rem; font-weight: 400; color: var(--quiet); }
 details[open] summary::after { content: '\2212'; }
 details p { color: var(--quiet); }
 
@@ -133,10 +133,10 @@ details p { color: var(--quiet); }
   .guide { grid-template-columns: minmax(0, 1fr); }
   .contents { position: static; max-height: none; columns: 2; column-gap: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 }
-.guide article > h2 { margin: 4.5rem 0 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-.guide article > h3 { margin: 2.75rem 0 0.75rem; font-size: 1.1875rem; }
-.guide article ul { padding-left: 1.2rem; max-width: 65ch; }
-.guide article li { margin-bottom: 0.4rem; }
+.guide main > h2 { margin: 4.5rem 0 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.guide main > h3 { margin: 2.75rem 0 0.75rem; font-size: 1.1875rem; }
+.guide main ul { padding-left: 1.2rem; max-width: 65ch; }
+.guide main li { margin-bottom: 0.4rem; }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
 .pair figure { margin: 0; min-width: 0; }
 .pair figcaption { margin-bottom: 0.4rem; font-size: 0.9375rem; color: var(--quiet); }

@@ -329,7 +329,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
               <h3>No leftovers</h3>
               <p>Hidden text, review comments and tracked deletions are removed.</p>
               <div class="shot">
-                <div><span>Before</span><p>The exam is on <s style="color: #b3372b">Monday</s> <u style="color: #b3372b">Tuesday</u>. <small>[MR1] Check the date</small></p></div>
+                <div><span>Before</span><p>The exam is on <s style="color: var(--bad)">Monday</s> <u style="color: var(--bad)">Tuesday</u>. <small>[MR1] Check the date</small></p></div>
                 <div><span>After</span><p>The exam is on Tuesday.</p></div>
               </div>
             </article>
@@ -451,10 +451,10 @@ new Editor({
             <thead><tr><th scope="col">Copied from</th><th scope="col">Cleaned up</th><th scope="col">Equations</th><th scope="col">Real copy tested</th></tr></thead>
             <tbody>
                 <tr><th scope="row"><i class="blue"></i>Microsoft Word</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Word 2007, Word 15</span></td></tr>
-                <tr><th scope="row"><i class="green"></i>Excel</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag yes">Excel 16</span></td></tr>
+                <tr><th scope="row"><i class="green"></i>Excel</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag wait">Not checked</span></td><td data-label="Real copy tested"><span class="tag yes">Excel 16</span></td></tr>
                 <tr><th scope="row"><i class="green"></i>Google Sheets</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
                 <tr><th scope="row"><i class="sky"></i>Google Docs</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag no">Copied as images</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
-                <tr><th scope="row"><i class="blue"></i>Outlook</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="blue"></i>Outlook</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag wait">Not checked</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
                 <tr><th scope="row"><i class="sand"></i>LibreOffice Writer</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
                 <tr><th scope="row"><i class="mint"></i>ChatGPT</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
                 <tr><th scope="row"><i class="rose"></i>Claude</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
@@ -652,6 +652,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
             for (const { name, value } of [...el.attributes])
               if (!KEPT.test(name) || /^\s*javascript:/i.test(value)) el.removeAttribute(name);
         }
+        doc.body.querySelectorAll('img:not([alt])').forEach((el) => (el.alt = 'Picture that cannot load'));
         return doc.body.innerHTML;
       };
 

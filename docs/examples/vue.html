@@ -34,7 +34,7 @@
     <p class="lead">Vue is the framework and Tiptap is the editor. wordpaste goes into the editor.</p>
 
     <div id="app"></div>
-    <pre id="code"></pre>
+    <pre id="code" tabindex="0"></pre>
     <p class="quiet" style="margin-top: 1.5rem">The steps for this editor are in <a href="../guide.html#react-vue">the guide</a>.</p>
     </main>
 
@@ -68,7 +68,7 @@
               Mathematics,
               TextAlign.configure({ types: ['heading', 'paragraph'] }),
             ],
-            editorProps: { transformPastedHTML },
+            editorProps: { transformPastedHTML, attributes: { 'aria-label': 'Editor, paste here' } },
             content: '<p>Paste here…</p>',
           });
 

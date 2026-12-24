@@ -247,12 +247,11 @@ It reads this markup as it is. Anywhere else, use [KaTeX](https://katex.org):
 
 ```js
 document.querySelectorAll('[data-latex]').forEach((el) => {
-  katex.render(el.dataset.latex, el, {
-    displayMode: el.dataset.type === 'block-math',
-    throwOnError: false,
-  });
+  katex.render(el.dataset.latex, el, { throwOnError: false });
 });
 ```
+
+Every equation comes out inline, also one that stood on its own line.
 
 ## Where it works
 
