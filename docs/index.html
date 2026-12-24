@@ -240,7 +240,6 @@
             <button type="button" data-sample="chatgpt" aria-pressed="false">ChatGPT</button>
             <button type="button" data-sample="claude" aria-pressed="false">Claude</button>
             <button type="button" data-sample="gemini" aria-pressed="false">Gemini</button>
-            <button type="button" data-sample="libre" aria-pressed="false">LibreOffice</button>
           </div>
           <div class="sheets">
             <div class="from">
@@ -470,7 +469,7 @@ new Editor({
                 <tr><th scope="row"><i class="green"></i>Google Sheets</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class=quiet>None in this app</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
                 <tr><th scope="row"><i class="sky"></i>Google Docs</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag no">Copied as images</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
                 <tr><th scope="row"><i class="blue"></i>Outlook</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag wait">Not checked</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
-                <tr><th scope="row"><i class="sand"></i>LibreOffice Writer</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
+                <tr><th scope="row"><i class="sand"></i>LibreOffice Writer</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag no">Left out by the app</span></td><td data-label="Real copy tested"><span class="tag wait">Not yet</span></td></tr>
                 <tr><th scope="row"><i class="mint"></i>ChatGPT</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
                 <tr><th scope="row"><i class="rose"></i>Claude</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome</span></td></tr>
                 <tr><th scope="row"><i class="lilac"></i>Gemini</th><td data-label="Cleaned up"><span class="tag yes">Yes</span></td><td data-label="Equations"><span class="tag yes">Editable</span></td><td data-label="Real copy tested"><span class="tag yes">Chrome, code only</span></td></tr>
@@ -675,13 +674,6 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
 <span class="hljs-keyword">ORDER BY</span> amount <span class="hljs-keyword">DESC</span>;
 </code></pre></div></div></div></code-block></response-element>
 <p data-path-to-node="2">Add <code>LIMIT 10</code> to see only the largest.</p>`,
-        },
-        libre: {
-          tone: 'sand',
-          before: 'The editor has no rule for MathML, so only the letters are left.',
-          after: 'The formula is an equation again.',
-          html: String.raw`<p>The roots of a quadratic:</p>
-<p><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><mfrac><mrow><mo>-</mo><mi>b</mi><mo>&#177;</mo><msqrt><msup><mi>b</mi><mn>2</mn></msup><mo>-</mo><mn>4</mn><mi>a</mi><mi>c</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></math></p>`,
         },
       };
 

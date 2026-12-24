@@ -265,7 +265,7 @@ Every equation comes out inline, also one that stood on its own line.
 | Excel | Yes | Not checked | Excel 16 (Mac) |
 | Google Sheets | Yes | None in this app | Chrome |
 | Google Docs | Yes | No | Not yet |
-| LibreOffice Writer | Yes | Yes | Not yet |
+| LibreOffice Writer | Yes | No, it leaves them out | Not yet |
 | Outlook | Yes | Not checked | Not yet |
 | ChatGPT, Claude | Equations and code blocks | Yes | Chrome |
 | Gemini | Equations and code blocks | Yes | Chrome, code blocks only |
