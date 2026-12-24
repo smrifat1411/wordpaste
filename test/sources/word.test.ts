@@ -7,6 +7,9 @@ import { cleanWordHtml, isWordHtml } from '../../src/sources/word.js';
 const inlineMath = (latex: string, text = latex) =>
   `<span data-type="inline-math" data-latex="${latex}">${text}</span>`;
 
+const word = (body: string) =>
+  `<html xmlns:o="urn:schemas-microsoft-com:office:office"><body>${body}</body></html>`;
+
 describe('isWordHtml', () => {
   it('matches Word/Office clipboard markers', () => {
     expect(isWordHtml('<html xmlns:o="urn:schemas-microsoft-com:office">')).toBe(
