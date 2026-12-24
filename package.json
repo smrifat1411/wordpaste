@@ -1,6 +1,6 @@
 {
   "name": "wordpaste",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "description": "Cleans up what users paste into a web editor from Word, Excel, Google Docs, ChatGPT and more. Keeps lists, tables, formatting and equations. Removes foreign fonts, colours, comments and tracked deletions. For Tiptap, ProseMirror, Lexical, Quill, TinyMCE and CKEditor. Zero dependencies.",
   "keywords": [
     "word",

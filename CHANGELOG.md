@@ -4,11 +4,18 @@ All notable changes to this project are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major
 version is `0`, minor versions may change behaviour.
 
-## 0.14.2
+## 0.15.0
+
+### Changed
+
+- **Fonts, sizes and margins now go from every paste.** Word and Google Docs
+  already lost them, but text from other pages and AI chats lost only its
+  colours. Alignment, bold, italic, underline, list style, width and height stay.
+  HTML copied inside a ProseMirror editor still loses only its colours.
 
 ### Fixed
 
-Both of these came from testing on real copies for the first time.
+The first two came from testing on real copies for the first time.
 
 - **Nested lists from Google Docs came out flat.** Docs writes a nested list as
   a separate list and keeps the depth in `aria-level`. Items now go back inside
@@ -16,6 +23,8 @@ Both of these came from testing on real copies for the first time.
 - **LibreOffice pastes were hardly cleaned.** Fonts, colours, margins and dead
   picture links stayed, and `align` was not turned into `text-align`, so editors
   dropped the alignment.
+- Italic text from Gemini comes through as italic. Its page adds
+  `font-style: normal`, which is now dropped.
 - Links from Google Docs no longer carry an extra underline.
 
 ### Corrected
@@ -24,7 +33,7 @@ Both of these came from testing on real copies for the first time.
   real copy, Writer leaves them out of the clipboard, so there is nothing to
   convert.
 
-This adds 0.5 kB gzipped, for 6.8 kB in total.
+This adds 0.6 kB gzipped, for 6.9 kB in total.
 
 ## 0.14.1
 

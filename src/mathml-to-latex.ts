@@ -1,7 +1,7 @@
 import { ACCENT, delim, escText } from './omml-to-latex.js';
 
 /**
- * MathML → LaTeX, for LibreOffice, older Word, and pages that render maths with
+ * MathML → LaTeX, for older Word, and pages that render maths with
  * KaTeX. Chrome drops KaTeX's hidden TeX source when it copies, so the MathML is
  * usually all that is left to read.
  */

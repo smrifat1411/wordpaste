@@ -59,7 +59,7 @@ describe('equations copied from a page that renders them with KaTeX', () => {
     expect(latexOf(gemini)).toBe('E=mc^2');
     expect(hasWordMath(gemini)).toBe(true);
 
-    const own = '<span data-math="x" style="font-size: 20px">x</span>';
+    const own = '<span data-math="x">x</span>';
     expect(transformPastedHTML(own)).toBe(own);
   });
 

@@ -47,14 +47,14 @@ npm install wordpaste
 # or: pnpm add wordpaste / yarn add wordpaste / bun add wordpaste
 ```
 
-6.8 kB gzipped, no dependencies, TypeScript types included.
+6.9 kB gzipped, no dependencies, TypeScript types included.
 
 Without a build step, import it from a CDN. Pin the version, because browsers
 cache the unpinned URL and keep serving an old release.
 
 ```html
 <script type="module">
-  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.2';
+  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.15.0';
 </script>
 ```
 
@@ -267,15 +267,15 @@ Every equation comes out inline, also one that stood on its own line.
 | Google Docs | Yes | No | Chrome |
 | LibreOffice Writer | Yes | No, it leaves them out | Writer 26.2 (Mac) |
 | Outlook | Yes | Not checked | Not yet |
-| ChatGPT, Claude | Equations and code blocks | Yes | Chrome |
-| Gemini | Equations and code blocks | Yes | Chrome, code blocks only |
-| DeepSeek, Grok | Equations and code blocks | Yes | Not yet |
-| Doubao, Qwen | Equations | Yes | Not yet |
-| Kimi | Code blocks | No | Not yet |
+| ChatGPT, Claude | Yes | Yes | Chrome |
+| Gemini | Yes | Yes | Chrome, code blocks only |
+| DeepSeek, Grok | Yes | Yes | Not yet |
+| Doubao, Qwen | Yes, code not checked | Yes | Not yet |
+| Kimi | Yes | No | Not yet |
 
 "Not yet" means the tests use HTML I wrote by hand or took from the page's code.
 If you use one of those apps, the raw clipboard HTML in an issue would help a lot.
-Anything not listed keeps its HTML and only loses its text colours.
+Anything not listed keeps its HTML and loses its fonts, sizes, margins and colours.
 
 **Kept:** bold, italic, underline, superscript, subscript, links, lists, tables,
 merged cells, text alignment.

@@ -4,7 +4,6 @@ import {
   cleanWordHtml,
   isWordHtml,
   hasWordMath,
-  stripInlineColors,
   transformPastedHTML,
   isGoogleDocsHtml,
   cleanGoogleDocsHtml,
@@ -37,7 +36,7 @@ describe('hasWordMath', () => {
   });
 
   it('is true for bare MathML, which carries no mso- markers at all', () => {
-    // LibreOffice pastes this; `isWordHtml` cannot see it.
+    // No Word markers here; `isWordHtml` cannot see it.
     expect(isWordHtml('<math><mi>x</mi></math>')).toBe(false);
     expect(hasWordMath('<math><mi>x</mi></math>')).toBe(true);
     expect(hasWordMath('<math xmlns="http://www.w3.org/1998/Math/MathML"/>')).toBe(true);
@@ -167,31 +166,30 @@ describe('cleanWordHtml', () => {
     expect(el?.textContent).toBe('x<y');
     expect(el?.children.length).toBe(0);
   });
-
-  it('honours a custom renderMath so non-TipTap editors can use it', () => {
-    expect(
-      cleanWordHtml('<m:oMath><m:r>x</m:r></m:oMath>', {
-        renderMath: (latex, block) => (block ? `$$${latex}$$` : `$${latex}$`),
-      }),
-    ).toBe('$x$');
-  });
 });
 
-describe('stripInlineColors', () => {
-  it('drops colour but keeps the other declarations', () => {
+describe('styles from an ordinary page', () => {
+  it('drops the look and keeps what the writer meant', () => {
     expect(
-      stripInlineColors('<p style="color: rgb(0,0,0); text-align: center">x</p>'),
-    ).toBe('<p style="text-align: center">x</p>');
+      transformPastedHTML(
+        '<p style="color: red; font-family: Arial; font-size: 17px; margin: 0; text-align: center"><span style="font-weight: 700; letter-spacing: normal">x</span></p>',
+      ),
+    ).toBe('<p style="text-align: center"><span style="font-weight: 700">x</span></p>');
   });
 
-  it('drops background-color too', () => {
-    expect(stripInlineColors('<p style="background-color: #fff">x</p>')).toBe(
-      '<p>x</p>',
-    );
+  it("keeps an editor's own styles when copying inside it, except colour", () => {
+    expect(
+      transformPastedHTML('<p data-pm-slice="1 1 []" style="font-size: 20px; color: red">x</p>'),
+    ).toBe('<p data-pm-slice="1 1 []" style="font-size: 20px">x</p>');
   });
 
-  it('returns HTML with no style attribute untouched', () => {
-    expect(stripInlineColors('<p>x</p>')).toBe('<p>x</p>');
+  it('drops defaults the browser spelled out, which would undo real tags', () => {
+    expect(transformPastedHTML('<i style="font-style: normal; font-weight: 400">x</i>')).toBe('<i>x</i>');
+  });
+
+  it('gives the same result when it runs twice', () => {
+    const once = transformPastedHTML('<p style="width:10px;color:red;text-align:right">x</p>');
+    expect(transformPastedHTML(once)).toBe(once);
   });
 });
 
@@ -514,7 +512,7 @@ describe('Word leftovers', () => {
 
   it('strips the background shorthand along with colour', () => {
     expect(
-      stripInlineColors('<p style="background: yellow; text-align: center">x</p>'),
+      transformPastedHTML('<p style="background: yellow; text-align: center">x</p>'),
     ).toBe('<p style="text-align: center">x</p>');
   });
 });

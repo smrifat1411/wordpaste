@@ -335,18 +335,9 @@ export function escapeLatexAttr(latex: string): string {
 }
 
 /**
- * Render a LaTeX string as @tiptap/extension-mathematics node markup — block
- * (`<div data-type="block-math">`) for display equations, inline
- * (`<span data-type="inline-math">`) otherwise. This is `cleanWordHtml`'s
- * default `renderMath`; pass your own to emit something else.
- *
- * The LaTeX is repeated as text so it degrades readably when nothing renders
- * it; Tiptap's math nodes are atoms reading `data-latex`, so they ignore it.
+ * One equation as the inline node of @tiptap/extension-mathematics. The LaTeX is
+ * repeated as text so it stays readable when nothing renders it.
  */
-export function mathNodeHtml(latex: string, block: boolean): string {
-  const attr = escapeLatexAttr(latex);
-  const text = escapeLatexText(latex);
-  return block
-    ? `<div data-type="block-math" data-latex="${attr}">${text}</div>`
-    : `<span data-type="inline-math" data-latex="${attr}">${text}</span>`;
+export function mathNodeHtml(latex: string): string {
+  return `<span data-type="inline-math" data-latex="${escapeLatexAttr(latex)}">${escapeLatexText(latex)}</span>`;
 }

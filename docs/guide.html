@@ -67,7 +67,7 @@
         <pre class="code" tabindex="0"><code>npm install wordpaste</code></pre>
         <p>pnpm, yarn and bun work the same way. Without a build step, import it from a CDN and keep the version in the URL:</p>
         <pre class="code" tabindex="0"><code>&lt;script type="module"&gt;
-  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.2';
+  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.15.0';
 &lt;/script&gt;</code></pre>
 
         <h2 id="editors">Add it to your editor</h2>
@@ -297,7 +297,7 @@ new Quill('#editor', {
         <ul>
           <li>Kept: bold, italic, underline, superscript, subscript, links, headings, alignment.</li>
           <li>Removed: text colour, highlight, font and size, hidden text, review comments, tracked deletions.</li>
-          <li>HTML from any other site loses its text colours and keeps the rest.</li>
+          <li>HTML from any other site loses its fonts, sizes, margins and colours, and keeps the rest.</li>
         </ul>
 
         <h3>Images</h3>
@@ -315,7 +315,7 @@ for (const post of posts) {
     post.html = transformPastedHTML(post.html);
   }
 }</code></pre>
-        <p>Keep the check. The function also removes text colours, and some of your own content may be coloured on purpose. Keep a copy of the old HTML too. An equation your editor already threw away cannot come back.</p>
+        <p>Keep the check. The function also removes colours, fonts and sizes, and some of your own content may use them on purpose. Keep a copy of the old HTML too. An equation your editor already threw away cannot come back.</p>
 
         <h2 id="docx">Read a .docx</h2>
         <p>A <code>.docx</code> is a zip file with the text in <code>word/document.xml</code>. <code>ommlToLatex</code> turns each equation in it into LaTeX:</p>

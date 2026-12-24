@@ -5,8 +5,7 @@
  *   - OMML equations: <m:oMath>…</m:oMath> — Word's DEFAULT clipboard math format
  *     (per Microsoft's RichEdit HTML docs), the same OMML stored in a .docx.
  *   - MathML equations: inside <!--[if gte msEquation 12]><math>…</math><![endif]-->
- *     (older Word, or Word configured to copy MathML). LibreOffice pastes bare
- *     <math>.
+ *     (older Word, or Word configured to copy MathML).
  *   - Massive inline styles, mso-* class attributes, XML namespace declarations,
  *     and a rasterized image fallback in downlevel (<![if !msEquation]>) blocks.
  *
@@ -34,14 +33,6 @@ const ELEMENT_NODE = 1;
 const MATH_SOURCE =
   /\sdata-math-source=|class="(?:[^"<>]{0,200}\s)?math-(?:inline|block)\b[^<>]{0,300}\sdata-math=|\s(?:data-custom-)?copy-text="\s*(?:\\[([]|\$)/;
 
-/** Emits the markup for one equation. `block` is true for display equations. */
-export type RenderMath = (latex: string, block: boolean) => string;
-
-export type CleanWordHtmlOptions = {
-  /** Defaults to `mathNodeHtml`. Override to emit markup for another editor. */
-  renderMath?: RenderMath;
-};
-
 export function isWordHtml(html: string): boolean {
   return (
     html.includes('xmlns:o="urn:schemas-microsoft-com') ||
@@ -57,7 +48,7 @@ export function isWordHtml(html: string): boolean {
 /**
  * True when the paste carries recoverable math — OMML, Word's msEquation
  * fallback, or bare MathML. Use it to decide whether the conversion is worth
- * running, and to catch LibreOffice, which has no `mso-` markers. Do not use
+ * running, and to catch pages with no `mso-` markers. Do not use
  * it to skip pasted images: the rasterized equation and the author's real
  * figures arrive in the same `clipboardData.files` list, indistinguishable.
  */
@@ -89,14 +80,14 @@ function latexOf(el: Element): string {
   return math ? mathmlToLatex(math) : '';
 }
 
-function replaceRenderedMath(html: string, renderMath: RenderMath): string {
+function replaceRenderedMath(html: string): string {
   if (!/\bkatex\b/.test(html) && !MATH_SOURCE.test(html)) return html;
 
   const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll(RENDERED_MATH).forEach((el) => {
     if (!doc.contains(el)) return;
     const latex = latexOf(el);
-    if (latex) el.outerHTML = renderMath(latex, false);
+    if (latex) el.outerHTML = mathNodeHtml(latex);
   });
   return doc.body.innerHTML;
 }
@@ -164,19 +155,24 @@ function modernizeMarkup(html: string): string {
 
 // ── Shared cleanup ─────────────────────────────────────────────────────────
 
-/** Drop every inline style except text-align, which is the author's layout. */
-function keepOnlyTextAlign(doc: Document): void {
+/** Keep only the inline styles that pass; drop the attribute when none do. */
+function filterStyles(doc: Document, keep: (property: string, value: string) => boolean): void {
   doc.querySelectorAll('[style]').forEach((el) => {
     const kept = (el.getAttribute('style') ?? '')
       .split(';')
-      .filter((decl) => /^\s*text-align\s*:/i.test(decl))
-      .join('; ')
-      .trim();
+      .map((decl) => decl.trim())
+      .filter((decl) => {
+        const colon = decl.indexOf(':');
+        return colon > 0 && keep(decl.slice(0, colon).trim().toLowerCase(), decl.slice(colon + 1).trim());
+      })
+      .join('; ');
 
     if (kept) el.setAttribute('style', kept);
     else el.removeAttribute('style');
   });
 }
+
+const isTextAlign = (property: string) => property === 'text-align';
 
 // ── Google Docs ────────────────────────────────────────────────────────────
 
@@ -293,7 +289,7 @@ export function cleanGoogleDocsHtml(html: string): string {
   nestDocsLists(doc);
   doc.querySelectorAll('[style]').forEach((el) => applyInlineStyleAsTags(doc, el));
 
-  keepOnlyTextAlign(doc);
+  filterStyles(doc, isTextAlign);
   doc
     .querySelectorAll('[id^="docs-internal-guid"]')
     .forEach((el) => el.removeAttribute('id'));
@@ -522,10 +518,7 @@ function collapseSourceWhitespace(node: Node): void {
   }
 }
 
-export function cleanWordHtml(
-  html: string,
-  { renderMath = mathNodeHtml }: CleanWordHtmlOptions = {},
-): string {
+export function cleanWordHtml(html: string): string {
   // 1. Unwrap Word's "msEquation" conditional comments so the OMML / MathML they
   //    guard for old browsers becomes live content we can convert.
   let processed = html.replace(
@@ -542,18 +535,18 @@ export function cleanWordHtml(
   //    editor's inline⇄display toggle.
   processed = processed
     .replace(/<m:oMathPara(?:\s[^>]*)?>[\s\S]*?<\/m:oMathPara>/g, (frag) =>
-      renderMath(ommlToLatex(frag), false),
+      mathNodeHtml(ommlToLatex(frag)),
     )
     .replace(/<m:oMath(?:\s[^>]*)?>[\s\S]*?<\/m:oMath>/g, (frag) =>
-      renderMath(ommlToLatex(frag), false),
+      mathNodeHtml(ommlToLatex(frag)),
     );
 
-  // 3. Standalone MathML (LibreOffice, or Word configured to emit MathML) → inline.
-  processed = replaceRenderedMath(processed, renderMath);
+  // 3. Standalone MathML (Word configured to emit it, or an AI chat) → inline.
+  processed = replaceRenderedMath(processed);
   processed = processed.replace(/<math[\s\S]*?<\/math>/gi, (mathml) => {
     const math = new DOMParser().parseFromString(mathml, 'text/html').querySelector('math');
     const latex = math ? mathmlToLatex(math) : '';
-    return latex ? renderMath(latex, false) : '';
+    return latex ? mathNodeHtml(latex) : '';
   });
 
   // 4. Strip leftover conditional / downlevel comments — including the rasterized
@@ -610,7 +603,7 @@ export function cleanWordHtml(
       applyInlineStyleAsTags(doc, cell);
     });
 
-  keepOnlyTextAlign(doc);
+  filterStyles(doc, isTextAlign);
 
   // Strip Word's own classes: mso-*, the spell/grammar markers, the section
   // wrapper. Anything else is the author's and stays.
@@ -648,55 +641,52 @@ export function cleanWordHtml(
   return doc.body.innerHTML;
 }
 
+// What the writer meant by a style. Everything else is the other app's look.
+const MEANINGFUL = new Set([
+  'text-align',
+  'font-weight',
+  'font-style',
+  'text-decoration',
+  'text-decoration-line',
+  'vertical-align',
+  'list-style-type',
+  'direction',
+  'width',
+  'height',
+]);
+
+// Chrome spells out defaults too, and `<i style="font-style: normal">` is not italic.
+const DEFAULT_VALUE = /^(?:normal|400|none|baseline|start|auto|ltr)\b/i;
+
 /**
- * Drop inline text colour from pasted HTML, whatever produced it.
- *
- * `cleanWordHtml` only runs when `isWordHtml` matches, and Google Docs carries
- * no `mso-` markers — so Docs paste arrived untouched, bringing its default
- * `color: rgb(0,0,0)` with it. On a dark theme an inline colour beats the
- * stylesheet, so that pasted text renders black on a dark background and cannot
- * be read. 395 questions in the bank are in exactly that state.
- *
- * Pasted text adopting the document's own styling is what every editor does —
- * Notion, Confluence, Docs itself. This is the narrow version of that: ONLY
- * colour is removed, because the editor legitimately writes other inline styles
- * (text-align among them) and stripping the attribute wholesale would undo
- * them.
+ * Drop the look a web page copies along with its text: Chrome writes out fonts,
+ * sizes, margins and colours on every element. A copy from inside a ProseMirror
+ * editor holds only styles that editor wrote, so there just the colours go.
  */
-export function stripInlineColors(html: string): string {
+function stripPageStyles(html: string): string {
   if (!html.includes('style')) return html;
 
   const doc = new DOMParser().parseFromString(html, 'text/html');
-
-  doc.querySelectorAll('[style]').forEach((el) => {
-    const kept = (el.getAttribute('style') ?? '')
-      .split(';')
-      .filter(
-        (decl) =>
-          !/^\s*(?:background(?:-color)?|color)\s*:/i.test(decl) && decl.trim(),
-      )
-      .join('; ')
-      .trim();
-
-    if (kept) el.setAttribute('style', kept);
-    else el.removeAttribute('style');
-  });
-
+  const fromEditor = doc.querySelector('[data-pm-slice]') !== null;
+  filterStyles(doc, (property, value) =>
+    fromEditor
+      ? !/^(?:background(?:-color)?|color)$/.test(property)
+      : MEANINGFUL.has(property) && !DEFAULT_VALUE.test(value),
+  );
   return doc.body.innerHTML;
 }
 
 /**
- * Clean a paste from Word or LibreOffice; drop colour from anything else so a
- * Google Docs paste can't put black text on a dark theme.
+ * Clean a paste. Works out which app it came from.
  *
- * Named after ProseMirror's editor prop so it can be passed by reference —
+ * Named after ProseMirror's editor prop so it can be passed by reference;
  * Tiptap takes the same prop via `editorProps`. No options for that reason.
  */
 export function transformPastedHTML(html: string): string {
-  if (isWordHtml(html)) return stripInlineColors(cleanWordHtml(html));
-  if (LIBREOFFICE.test(html)) return stripInlineColors(cleanWordHtml(modernizeMarkup(html)));
+  if (isWordHtml(html)) return cleanWordHtml(html);
+  if (LIBREOFFICE.test(html)) return cleanWordHtml(modernizeMarkup(html));
+  if (isGoogleDocsHtml(html)) return cleanGoogleDocsHtml(html);
+
   html = unwrapCodeBlocks(html);
-  if (hasWordMath(html)) return stripInlineColors(cleanWordHtml(html));
-  if (isGoogleDocsHtml(html)) return stripInlineColors(cleanGoogleDocsHtml(html));
-  return stripInlineColors(html);
+  return hasWordMath(html) ? cleanWordHtml(html) : stripPageStyles(html);
 }
