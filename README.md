@@ -282,6 +282,9 @@ A few things worth knowing:
 - **Alignment.** It is kept as `style="text-align:…"`, but your editor has to
   accept that. In Tiptap, add
   [`@tiptap/extension-text-align`](https://tiptap.dev/docs/editor/extensions/functionality/textalign).
+- **Tables.** They come through as plain `<table>` markup, and your editor needs a
+  table extension to keep them. In Tiptap, that is
+  [`@tiptap/extension-table`](https://tiptap.dev/docs/editor/extensions/nodes/table).
 - **Images.** Word points at files on the writer's own disk, which a web page
   cannot open, so those are dropped. `https:`, `data:` and `blob:` images stay.
   The image files arrive separately in `clipboardData.files` for your app to

@@ -44,6 +44,9 @@
         pre { background: #18181b; border-color: #27272a; }
         p.sub { color: #a1a1aa; }
       }
+      .tiptap table { border-collapse: collapse; margin: 0.75rem 0; }
+      .tiptap th, .tiptap td { border: 1px solid #8886; padding: 4px 10px; text-align: left; }
+      .tiptap th p, .tiptap td p { margin: 0; }
     </style>
   </head>
   <body>
@@ -63,6 +66,7 @@
       import StarterKit from 'https://esm.sh/@tiptap/starter-kit@3';
       import TextAlign from 'https://esm.sh/@tiptap/extension-text-align@3';
       import * as mathMod from 'https://esm.sh/@tiptap/extension-mathematics@3';
+      import { TableKit } from 'https://esm.sh/@tiptap/extension-table@3';
       import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.0';
 
       const Mathematics = mathMod.Mathematics ?? mathMod.default;
@@ -81,6 +85,7 @@
           const editor = useEditor({
             extensions: [
               StarterKit,
+              TableKit,
               Mathematics,
               TextAlign.configure({ types: ['heading', 'paragraph'] }),
             ],

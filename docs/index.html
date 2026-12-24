@@ -246,6 +246,11 @@
         font-size: 0.85rem; color: var(--muted); max-width: 78ch;
       }
       code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+      .tiptap table { border-collapse: collapse; margin: 0.75rem 0; }
+      .tiptap th, .tiptap td { border: 1px solid #8886; padding: 4px 10px; text-align: left; }
+      .tiptap th p, .tiptap td p { margin: 0; }
+      .raw table { border-collapse: collapse; margin: 0.75rem 0; }
+      .raw th, .raw td { border: 1px solid #8886; padding: 4px 10px; text-align: left; }
     </style>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","applicationCategory":"DeveloperApplication","operatingSystem":"Any","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Rifat Hossain"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"name":"wordpaste","url":"https://smrifat1411.github.io/wordpaste/","downloadUrl":"https://www.npmjs.com/package/wordpaste","codeRepository":"https://github.com/smrifat1411/wordpaste","description":"Clean Microsoft Word clipboard HTML on paste and keep the equations editable. Converts Word OMML and MathML to LaTeX. Zero dependencies, works with Tiptap, Lexical, ProseMirror or plain contenteditable."}</script>
   </head>
@@ -272,6 +277,7 @@
         <button class="chip" data-sample="document">Word · text + image</button>
         <button class="chip" data-sample="mathml">LibreOffice · MathML</button>
         <button class="chip" data-sample="docs">Google Docs · dark theme</button>
+        <button class="chip" data-sample="chatgpt">ChatGPT</button>
         <button class="chip" id="reset" title="Reload the current sample">Reset</button>
       </div>
 
@@ -461,6 +467,7 @@ new Editor({
       import StarterKit from 'https://esm.sh/@tiptap/starter-kit@3';
       import TextAlign from 'https://esm.sh/@tiptap/extension-text-align@3';
       import * as mathMod from 'https://esm.sh/@tiptap/extension-mathematics@3';
+      import { TableKit } from 'https://esm.sh/@tiptap/extension-table@3';
       import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.14.0';
 
       const Mathematics = mathMod.Mathematics ?? mathMod.default;
@@ -526,6 +533,9 @@ new Editor({
           '<p dir="ltr"><span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0)">State the </span>\n' +
           '  <span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0);font-style:italic">continuity equation</span>\n' +
           '  <span style="font-size:11pt;font-family:Arial;color:rgb(0,0,0)"> and define each term.</span></p></b>',
+        chatgpt: `<p data-start="0" data-end="58">Average speed is <strong data-start="17" data-end="39">distance over time</strong>: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mfrac><mi>d</mi><mi>t</mi></mfrac></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2251em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p>
+<table data-start="60" data-end="140"><thead><tr><th data-col-size="sm">Trip</th><th data-col-size="sm">Speed</th></tr></thead><tbody><tr><td data-col-size="sm">Bus</td><td data-col-size="sm">40 km/h</td></tr><tr><td data-col-size="sm">Train</td><td data-col-size="sm">90 km/h</td></tr></tbody></table>
+<p data-start="142" data-end="190">The sum of the first n numbers is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>i</mi><mo>=</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></mrow></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.104em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8043em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.2029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.355em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight">n</span><span class="mbin mtight">+</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></p>`,
       };
 
       const CAPTIONS = {
@@ -537,6 +547,8 @@ new Editor({
           'LibreOffice sends <b>MathML</b>. Your editor has no rule for the <b>&lt;math&gt;</b> tag, so it drops it and keeps only the characters — the formula on the left is destroyed.',
         docs:
           'Google Docs wraps every paste in a fake <b>&lt;b&gt;</b> tag and stores bold and italic as inline styles. Shown on a <b>dark theme</b>, because Docs also writes <b>color: rgb(0,0,0)</b> inline — on the left the text is black on black.',
+        chatgpt:
+          'ChatGPT draws each equation twice, once hidden and once visible, so a plain paste gives you its characters two times over. On the right it is one equation you can click, and the table is untouched.',
       };
 
       // A schema with no rule for a tag drops the element but keeps its text.
@@ -547,7 +559,7 @@ new Editor({
       const asEditorWouldKeep = (html) => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
         for (const el of [...doc.body.querySelectorAll('*')]) {
-          if (!EDITOR_TAGS.has(el.tagName.toUpperCase())) el.replaceWith(...el.childNodes);
+          if (!EDITOR_TAGS.has(el.tagName.toUpperCase()) || el.closest('.katex')) el.replaceWith(...el.childNodes);
         }
         return doc.body.innerHTML;
       };
@@ -582,6 +594,7 @@ new Editor({
         },
         extensions: [
           StarterKit,
+          TableKit,
           ALIGN,
           Mathematics.configure({
             inlineOptions: { onClick: (node, pos) => openMathBar(node, pos) },
