@@ -82,7 +82,7 @@ export function cleanGoogleDocsHtml(html: string): string {
   doc.querySelectorAll('style').forEach((el) => el.remove());
   // Sheets underlines and colours a link cell as a whole; the link is the
   // underline. The cell's alignment goes with it.
-  doc.querySelectorAll('td a').forEach((link) => {
+  doc.querySelectorAll('td > a').forEach((link) => {
     link.removeAttribute('class');
     link.parentElement!.removeAttribute('style');
   });
@@ -90,7 +90,8 @@ export function cleanGoogleDocsHtml(html: string): string {
   doc.querySelectorAll('br.Apple-interchange-newline').forEach((el) => el.remove());
 
   nestDocsLists(doc);
-  doc.querySelectorAll('[style]').forEach((el) => applyInlineStyleAsTags(doc, el));
+  // Not list items: their text has its own styles, and a tag here would reach nested lists.
+  doc.querySelectorAll('[style]:not(li)').forEach((el) => applyInlineStyleAsTags(doc, el));
 
   filterStyles(doc, isTextAlign);
   doc

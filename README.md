@@ -54,7 +54,7 @@ cache the unpinned URL and keep serving an old release.
 
 ```html
 <script type="module">
-  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.15.0';
+  import { transformPastedHTML } from 'https://esm.sh/wordpaste@0.15.1';
 </script>
 ```
 

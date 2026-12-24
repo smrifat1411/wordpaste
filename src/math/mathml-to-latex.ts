@@ -1,4 +1,4 @@
-import { ACCENT, delim, escText } from './omml-to-latex.js';
+import { ACCENT, delim, escPlain, escText } from './omml-to-latex.js';
 
 /**
  * MathML → LaTeX, for older Word, and pages that render maths with
@@ -174,7 +174,7 @@ function convert(el: Element): string {
 
     case 'mtext': {
       const raw = el.textContent ?? '';
-      if (raw.trim()) return `\\text{${escText(raw.replace(/\u00a0/g, ' '))}}`;
+      if (raw.trim()) return `\\text{${escPlain(raw)}}`;
       return Array.from(raw, (ch) => SPACE[ch] ?? '').join('');
     }
 

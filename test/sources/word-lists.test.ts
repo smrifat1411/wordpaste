@@ -80,6 +80,23 @@ describe('Word lists', () => {
     expect(isWordHtml(item('A', '1.'))).toBe(true);
     expect(transformPastedHTML(item('A', '1.'))).toBe('<ol><li>A</li></ol>');
   });
+
+  it('keeps a numbered heading as a heading', () => {
+    expect(
+      cleanWordHtml(word('<h1 style="mso-list:l0 level1 lfo1"><span style="mso-list:Ignore">1. </span>Intro</h1>')),
+    ).toBe('<h1>1. Intro</h1>');
+  });
+
+  it('reads the markers of each nested list on its own', () => {
+    const out = cleanWordHtml(
+      word(item('A', '1.') + item('b', '·', { level: 2 }) + item('C', '2.') + item('d', 'a.', { level: 2 })),
+    );
+    expect(out).toBe('<ol><li>A<ul><li>b</li></ul></li><li>C<ol type="a"><li>d</li></ol></li></ol>');
+  });
+
+  it('survives a level Word does not have', () => {
+    expect(() => cleanWordHtml(word(item('A', '1.') + item('b', 'a.', { level: 5000 })))).not.toThrow();
+  });
 });
 
 describe('Word lists outside <body>', () => {

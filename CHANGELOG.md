@@ -4,6 +4,29 @@ All notable changes to this project are documented here. This project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major
 version is `0`, minor versions may change behaviour.
 
+## 0.15.1
+
+### Fixed
+
+- **An equation no longer changes how the rest of the page is cleaned.** One
+  equation in a ChatGPT or Claude answer sent the whole paste through the Word
+  cleaner, which removed struck-through text and some bold.
+- **Word equations no longer vanish** when Word writes HTML such as
+  `<span lang=EN-US>` or `&thinsp;` inside them.
+- Units such as "25 °C" and "5 μm" in an equation give LaTeX that KaTeX accepts,
+  and the letter Σ is no longer read as a sum.
+- A bold item in a Google Docs list no longer makes the items under it bold.
+- Links in Google Docs tables keep their bold and alignment.
+- Numbered headings in Word stay headings.
+- Nested Word lists that mix bullets and letters keep their own markers.
+- Code keeps its indentation when it relies on `white-space: pre`, and words next
+  to a code block are kept.
+
+### Changed
+
+- The source has one module per app, one place for equations and one set of DOM
+  helpers. The three exported functions are the same.
+
 ## 0.15.0
 
 ### Changed

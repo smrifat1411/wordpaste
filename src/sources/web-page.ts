@@ -11,14 +11,16 @@ const MEANINGFUL = new Set([
   'text-decoration',
   'text-decoration-line',
   'vertical-align',
+  'white-space',
   'list-style-type',
   'direction',
   'width',
   'height',
 ]);
 
-// Chrome spells out defaults too, and `<i style="font-style: normal">` is not italic.
-const DEFAULT_VALUE = /^(?:normal|400|none|baseline|start|auto|ltr)\b/i;
+// Chrome spells out defaults too. Left in, `font-style: normal` would undo a real `<i>`.
+// `pre-wrap` is how chat apps show ordinary text; only `pre` means code.
+const DEFAULT_VALUE = /^(?:normal|400|none|baseline|start|auto|ltr|pre-wrap)\b/i;
 
 /**
  * Drop the look a web page copies along with its text: Chrome writes out fonts,

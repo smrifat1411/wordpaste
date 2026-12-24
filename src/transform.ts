@@ -1,7 +1,7 @@
 import { cleanLibreOfficeHtml, isLibreOfficeHtml } from './sources/libreoffice.js';
 import { cleanGoogleDocsHtml, isGoogleDocsHtml } from './sources/google-docs.js';
 import { cleanWordHtml, isWordHtml } from './sources/word.js';
-import { hasWordMath } from './math/page-math.js';
+import { convertEquations } from './math/page-math.js';
 import { cleanWebPageHtml } from './sources/web-page.js';
 import { unwrapCodeBlocks } from './sources/ai-chat.js';
 
@@ -21,6 +21,5 @@ export function transformPastedHTML(html: string): string {
   if (isLibreOfficeHtml(html)) return cleanLibreOfficeHtml(html);
   if (isGoogleDocsHtml(html)) return cleanGoogleDocsHtml(html);
 
-  html = unwrapCodeBlocks(html);
-  return hasWordMath(html) ? cleanWordHtml(html) : cleanWebPageHtml(html);
+  return cleanWebPageHtml(convertEquations(unwrapCodeBlocks(html)));
 }

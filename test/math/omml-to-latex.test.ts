@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import katex from 'katex';
 
 import { ommlToLatex } from '../../src/math/omml-to-latex.js';
 
@@ -315,5 +316,21 @@ describe('irregular OMML from the clipboard', () => {
     );
     expect(out).not.toBe('');
     expect(out).toContain('=');
+  });
+
+  it('reads through the HTML Word writes between the maths tags', () => {
+    expect(ommlToLatex("<m:oMath><m:r><span lang=EN-US style='x'>x</span><br></m:r></m:oMath>")).toBe('x');
+    expect(ommlToLatex('<m:oMath><m:r><m:t>a&thinsp;b</m:t></m:r></m:oMath>')).toBe('a b');
+  });
+
+  it('writes units KaTeX can draw', () => {
+    const latex = ommlToLatex('<m:oMath><m:r><m:rPr><m:nor/></m:rPr><m:t>25 °C, 5 μm, 5%</m:t></m:r></m:oMath>');
+    expect(latex).toBe(String.raw`\text{25 °C, 5 μm, 5\%}`);
+    expect(() => katex.renderToString(latex)).not.toThrow();
+  });
+
+  it('tells the letter Σ from a sum', () => {
+    expect(ommlToLatex('<m:oMath><m:r><m:t>Σ</m:t></m:r></m:oMath>')).toBe(String.raw`\Sigma`);
+    expect(ommlToLatex('<m:oMath><m:r><m:t>∑</m:t></m:r></m:oMath>')).toBe(String.raw`\sum`);
   });
 });

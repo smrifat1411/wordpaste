@@ -22,11 +22,12 @@ function markerSpans(el: Element): Element[] {
 
 function readListItem(el: Element): ListRunItem & { listId: string } | null {
   const found = MSO_LIST.exec(el.getAttribute('style') ?? '');
-  if (!found) return null;
+  // A numbered heading stays a heading.
+  if (!found || /^H[1-6]$/.test(el.tagName)) return null;
   return {
     el,
     listId: found[1]!.toLowerCase(),
-    level: Number(found[2]),
+    level: Math.min(Number(found[2]), 9), // Word has nine
     marker: markerSpans(el)[0]?.textContent ?? '',
   };
 }
@@ -106,14 +107,18 @@ function trimLeading(li: Element): void {
 
 function buildList(doc: Document, run: ListRunItem[]): Element {
   const base = run[0]!.level;
-  const shapeAt = (level: number) =>
-    readListShape(run.filter((r) => r.level === level).map((r) => r.marker));
+  // The markers of one list: from its first item to where the level drops below it.
+  const shapeAt = (level: number, from: number) => {
+    const end = run.findIndex((r, i) => i > from && r.level < level);
+    const items = run.slice(from, end < 0 ? undefined : end);
+    return readListShape(items.filter((r) => r.level === level).map((r) => r.marker));
+  };
 
-  const root = makeList(doc, shapeAt(base));
+  const root = makeList(doc, shapeAt(base, 0));
   // stack[n] is the list holding items at depth n.
   const stack: Element[] = [root];
 
-  for (const { el, level } of run) {
+  for (const [index, { el, level }] of run.entries()) {
     const depth = Math.max(0, level - base);
 
     // Deeper than anything open — nest new lists inside the current last item.
@@ -121,7 +126,7 @@ function buildList(doc: Document, run: ListRunItem[]): Element {
       const parent = stack[stack.length - 1]!;
       const host =
         parent.lastElementChild ?? parent.appendChild(doc.createElement('li'));
-      const nested = makeList(doc, shapeAt(base + stack.length));
+      const nested = makeList(doc, shapeAt(base + stack.length, index));
       host.appendChild(nested);
       stack.push(nested);
     }

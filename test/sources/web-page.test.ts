@@ -25,4 +25,17 @@ describe('styles from an ordinary page', () => {
     const once = transformPastedHTML('<p style="width:10px;color:red;text-align:right">x</p>');
     expect(transformPastedHTML(once)).toBe(once);
   });
+
+  it('keeps white-space, which holds the indentation of copied code', () => {
+    const code = '<div style="white-space: pre"><span>    return 1</span></div>';
+    expect(transformPastedHTML(code)).toBe(code);
+  });
+
+  it('is cleaned the same way when it has an equation', () => {
+    expect(
+      transformPastedHTML('<p><del>old</del> <b style="font-weight: 700">B</b> <math><mi>x</mi></math></p>'),
+    ).toBe(
+      '<p><del>old</del> <b style="font-weight: 700">B</b> <span data-type="inline-math" data-latex="x">x</span></p>',
+    );
+  });
 });

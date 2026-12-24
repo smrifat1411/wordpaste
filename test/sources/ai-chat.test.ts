@@ -37,4 +37,12 @@ describe('code blocks', () => {
     const lines = '<pre><div><code>a</code></div><div><code>b</code></div></pre>';
     expect(transformPastedHTML(lines)).toBe(lines);
   });
+
+  it('keeps words around the code that are not a toolbar', () => {
+    for (const html of [
+      '<pre><span>npm install <code>foo</code> --save</span></pre>',
+      '<div>Run this as root first:<pre><code>ls</code></pre><button>Copy</button></div>',
+    ])
+      expect(transformPastedHTML(html)).toBe(html);
+  });
 });

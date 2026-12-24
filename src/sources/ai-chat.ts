@@ -1,6 +1,6 @@
 /** Code blocks from AI chats. Their equations are in `math/page-math.ts`. */
 
-import { parseHtml } from '../dom.js';
+import { parseHtml, TEXT_NODE } from '../dom.js';
 
 const BUTTON = 'button, [role="button"]';
 
@@ -20,7 +20,7 @@ export function unwrapCodeBlocks(html: string): string {
   let changed = false;
   doc.querySelectorAll('pre').forEach((pre) => {
     const code = pre.querySelectorAll('code');
-    if (code.length === 1 && code[0]!.parentElement !== pre) {
+    if (code.length === 1 && code[0]!.closest('pre div')) {
       pre.replaceChildren(code[0]!);
       changed = true;
     }
@@ -42,6 +42,8 @@ function toolbarBox(pre: Element): Element | null {
     box = box.parentElement;
   if (box?.tagName !== 'DIV' || !box.querySelector(BUTTON) || box.querySelector('p, ul, ol, table, img, h1, h2, h3, h4, h5, h6'))
     return null;
+  // Bare text beside the code is a sentence. Labels sit in an element of their own.
+  if (Array.from(box.childNodes).some((n) => n.nodeType === TEXT_NODE && n.textContent!.trim())) return null;
   const around = (box.textContent ?? '').length - (pre.textContent ?? '').length;
   return around <= 40 ? box : null;
 }

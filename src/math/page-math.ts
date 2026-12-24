@@ -1,8 +1,9 @@
-/** Equations a web page has already drawn, mostly from AI chats. */
+/** Finds every equation in a paste, whatever wrote it, and turns it into one math node. */
 
 import { parseHtml } from '../dom.js';
 import { mathNodeHtml } from './math-node.js';
 import { mathmlToLatex } from './mathml-to-latex.js';
+import { ommlToLatex } from './omml-to-latex.js';
 
 // Chat apps that leave the LaTeX in an attribute: ChatGPT, Gemini, Doubao.
 const MATH_SOURCE =
@@ -42,7 +43,7 @@ function latexOf(el: Element): string {
   return math ? mathmlToLatex(math) : '';
 }
 
-export function replaceRenderedMath(html: string): string {
+function replaceRenderedMath(html: string): string {
   if (!/\bkatex\b/.test(html) && !MATH_SOURCE.test(html)) return html;
 
   const doc = parseHtml(html);
@@ -52,4 +53,19 @@ export function replaceRenderedMath(html: string): string {
     if (latex) el.outerHTML = mathNodeHtml(latex);
   });
   return doc.body.innerHTML;
+}
+
+/** Works on the raw string: an HTML parser lowercases tag names, and OMML is case-sensitive. */
+export function convertEquations(html: string): string {
+  const uncovered = html
+    // Word hides equations from old browsers in conditional comments.
+    .replace(/<!--\[if gte msEquation[^\]]*\]>([\s\S]*?)<!\[endif\]-->/gi, '$1')
+    .replace(/<m:(oMathPara|oMath)(?:\s[^>]*)?>[\s\S]*?<\/m:\1>/g, (omml) =>
+      mathNodeHtml(ommlToLatex(omml)),
+    );
+
+  return replaceRenderedMath(uncovered).replace(/<math[\s\S]*?<\/math>/gi, (mathml) => {
+    const math = parseHtml(mathml).querySelector('math');
+    return math ? mathNodeHtml(mathmlToLatex(math)) : '';
+  });
 }

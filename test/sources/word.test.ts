@@ -22,6 +22,11 @@ describe('isWordHtml', () => {
   it('does not match ordinary HTML', () => {
     expect(isWordHtml('<p>hello <b>world</b></p>')).toBe(false);
   });
+
+  it('does not match an article that writes about mso-list', () => {
+    expect(isWordHtml('<p>The mso-list style</p>')).toBe(false);
+    expect(isWordHtml("<p style='mso-list:l0 level1 lfo1'>x</p>")).toBe(true);
+  });
 });
 
 describe('cleanWordHtml', () => {

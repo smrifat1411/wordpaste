@@ -1,17 +1,9 @@
-/**
- * Microsoft Word, Excel and Outlook.
- *
- * Equations are converted on the raw string, before the DOM pass: an HTML parser
- * lowercases tag names, and OMML is case-sensitive.
- */
+/** Microsoft Word, Excel and Outlook. */
 
 import { parseHtml, TEXT_NODE, unwrap } from '../dom.js';
 import { applyInlineStyleAsTags, filterStyles, isTextAlign } from '../styles.js';
-import { mathNodeHtml } from '../math/math-node.js';
-import { mathmlToLatex } from '../math/mathml-to-latex.js';
-import { ommlToLatex } from '../math/omml-to-latex.js';
 import { rebuildWordLists } from './word-lists.js';
-import { replaceRenderedMath } from '../math/page-math.js';
+import { convertEquations } from '../math/page-math.js';
 
 export function isWordHtml(html: string): boolean {
   return (
@@ -19,9 +11,8 @@ export function isWordHtml(html: string): boolean {
     html.includes('xmlns:w="urn:schemas-microsoft-com') ||
     html.includes('xmlns:m="http://schemas.openxmlformats.org') ||
     html.includes('<!--[if') ||
-    html.includes('mso-bidi') ||
-    html.includes('mso-fareast') ||
-    html.includes('mso-list')
+    // Inside a tag only: an article may write about `mso-list`.
+    /<[^<>]*mso-(?:bidi|fareast|list)/.test(html)
   );
 }
 
@@ -42,32 +33,9 @@ function collapseSourceWhitespace(node: Node): void {
 }
 
 export function cleanWordHtml(html: string): string {
-  // Word hides equations from old browsers in conditional comments. Uncover them.
-  let processed = html.replace(
-    /<!--\[if gte msEquation[^\]]*\]>([\s\S]*?)<!\[endif\]-->/gi,
-    '$1',
-  );
-
-  // OMML. The paragraph form goes first, so the equation inside it is not converted twice.
-  processed = processed
-    .replace(/<m:oMathPara(?:\s[^>]*)?>[\s\S]*?<\/m:oMathPara>/g, (frag) =>
-      mathNodeHtml(ommlToLatex(frag)),
-    )
-    .replace(/<m:oMath(?:\s[^>]*)?>[\s\S]*?<\/m:oMath>/g, (frag) =>
-      mathNodeHtml(ommlToLatex(frag)),
-    );
-
-  // MathML, from Word when it is set to copy that, or from an AI chat.
-  processed = replaceRenderedMath(processed);
-  processed = processed.replace(/<math[\s\S]*?<\/math>/gi, (mathml) => {
-    const math = parseHtml(mathml).querySelector('math');
-    const latex = math ? mathmlToLatex(math) : '';
-    return latex ? mathNodeHtml(latex) : '';
-  });
-
   // The other conditional blocks: keep what the reader should see, drop the rest,
   // such as the picture Word adds as a fallback for each equation.
-  processed = processed
+  const processed = convertEquations(html)
     .replace(/<!--\[if[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi, '')
     // List markers. `rebuildWordLists` reads the numbering from them.
     .replace(/<!\[if\s*!supportLists\s*\]>([\s\S]*?)<!\[endif\]>/gi, '$1')

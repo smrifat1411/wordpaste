@@ -6,6 +6,8 @@
  * MathJax renders.
  */
 
+import { parseHtml } from '../dom.js';
+
 const M_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
 
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -45,7 +47,7 @@ const UNI: Record<string, string> = {
   ω: '\\omega ',
   φ: '\\phi ',
   λ: '\\lambda ',
-  Σ: '\\sum ',
+  Σ: '\\Sigma ',
   '∑': '\\sum ',
   '∫': '\\int ',
   '∏': '\\prod ',
@@ -101,6 +103,10 @@ const DELIM: Record<string, string> = {
 
 export const delim = (ch: string): string => DELIM[ch] ?? ch;
 
+/** For inside `\text{}`, where the maths commands of `UNI` are errors. */
+export const escPlain = (s: string): string =>
+  Array.from(s.replace(/\u00a0/g, ' '), (ch) => ESC[ch] ?? ch).join('');
+
 export function escText(s: string): string {
   let o = '';
   for (const ch of s) o += UNI[ch] ?? ESC[ch] ?? ch;
@@ -128,19 +134,6 @@ function conv(node: Element): string {
     if (n.nodeType !== 1) continue;
     const el = n as Element;
     switch (el.localName) {
-      // Transparent containers — recurse into their children.
-      case 'oMath':
-      case 'oMathPara':
-      case 'e':
-      case 'num':
-      case 'den':
-      case 'sub':
-      case 'sup':
-      case 'deg':
-      case 'fName':
-      case 'lim':
-        out += conv(el);
-        break;
       case 'r': {
         // Math run text. Three forms seen in the wild: the .docx wraps it in
         // <m:t>; Word's HTML clipboard stores it directly in the run OR wraps it
@@ -148,12 +141,12 @@ function conv(node: Element): string {
         // italicized). Reading the run's full textContent captures all three
         // (<m:rPr> run-properties carry no text). Verified on a real Mac Word
         // multi-equation clipboard paste.
-        const text = escText(el.textContent ?? '');
-        // <m:nor/> marks a run as upright text — units and words like "2.5 m"
-        // or "and". Without \text{} they render as italic variables.
+        const raw = el.textContent ?? '';
+        // <m:nor/> marks a run as upright text: units and words like "2.5 m" or
+        // "and". Without \text{} they render as italic variables.
         const rPr = child(el, 'rPr');
-        const upright = rPr ? !!child(rPr, 'nor') : false;
-        out += upright && text.trim() ? `\\text{${text}}` : text;
+        const upright = raw.trim() && rPr && child(rPr, 'nor');
+        out += upright ? `\\text{${escPlain(raw)}}` : escText(raw);
         break;
       }
       case 'f': {
@@ -297,7 +290,7 @@ function conv(node: Element): string {
         break;
       }
       default:
-        out += conv(el); // unknown wrapper — descend
+        out += conv(el); // a wrapper: go inside
     }
   }
   return out;
@@ -310,18 +303,14 @@ function conv(node: Element): string {
  * @returns The LaTeX, or an empty string when the fragment cannot be read.
  */
 export function ommlToLatex(ommlFragment: string): string {
-  try {
-    // Word drops <o:p> paragraph marks and &nbsp; inside equation runs. XML
-    // knows neither the prefix nor the entity, and either one would otherwise
-    // make the whole equation vanish.
-    const doc = new DOMParser().parseFromString(
-      `<root xmlns:m="${M_NS}" xmlns:w="${W_NS}" xmlns:o="urn:schemas-microsoft-com:office:office">` +
-        `${ommlFragment.replace(/&nbsp;/g, ' ')}</root>`,
-      'application/xml',
-    );
-    if (doc.querySelector('parsererror')) return '';
-    return conv(doc.documentElement).trim();
-  } catch {
-    return '';
-  }
+  // Between the maths tags Word writes ordinary HTML, such as <span lang=EN-US>
+  // and &nbsp;. One of those is enough to make the XML parser give up.
+  const xml = ommlFragment
+    .replace(/<(?!\/?[mw]:)[^>]*>/g, '')
+    .replace(/&(?!(?:amp|lt|gt|quot|apos);)\w+;/g, (entity) => parseHtml(entity).body.textContent ?? '');
+  const doc = new DOMParser().parseFromString(
+    `<root xmlns:m="${M_NS}" xmlns:w="${W_NS}">${xml}</root>`,
+    'application/xml',
+  );
+  return doc.querySelector('parsererror') ? '' : conv(doc.documentElement).trim();
 }

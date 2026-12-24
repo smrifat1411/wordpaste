@@ -53,6 +53,22 @@ describe('cleanGoogleDocsHtml', () => {
     expect(out).toContain('<strong>x</strong>');
     expect(out).not.toMatch(/color|font-family|<b[\s>]/);
   });
+
+  it('does not carry a bold item into the list nested under it', () => {
+    const li = (level: number, weight: number, text: string) =>
+      `<ul><li aria-level="${level}" style="font-weight:${weight}"><span style="font-weight:${weight}">${text}</span></li></ul>`;
+    const out = cleanGoogleDocsHtml(docs(li(1, 700, 'P') + li(2, 400, 'c')));
+    expect(out).toBe(
+      '<ul><li><span><strong>P</strong></span><ul><li><span>c</span></li></ul></li></ul>',
+    );
+  });
+
+  it('keeps the alignment and bold around a link in a table', () => {
+    const out = cleanGoogleDocsHtml(
+      docs('<table><tbody><tr><td><p style="text-align:center"><span style="font-weight:700"><a href="u">L</a></span></p></td></tr></tbody></table>'),
+    );
+    expect(out).toContain('<p style="text-align:center"><span><strong><a href="u">L</a></strong></span></p>');
+  });
 });
 
 describe('Google Docs superscript and subscript', () => {
