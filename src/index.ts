@@ -1,2 +1,3 @@
-export { transformPastedHTML, hasWordMath } from './word-paste-cleaner.js';
-export { ommlToLatex } from './omml-to-latex.js';
+export { transformPastedHTML } from './transform.js';
+export { hasWordMath } from './math/page-math.js';
+export { ommlToLatex } from './math/omml-to-latex.js';

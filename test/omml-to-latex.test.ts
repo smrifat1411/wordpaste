@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { ommlToLatex } from '../src/omml-to-latex.js';
+import { ommlToLatex } from '../src/math/omml-to-latex.js';
 
 describe('ommlToLatex', () => {
   it('reads run text wrapped in <m:t> (the .docx form)', () => {

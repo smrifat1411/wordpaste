@@ -9,6 +9,7 @@
  */
 
 const M_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/math';
+
 const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
 // Unicode math glyphs Word emits as plain runs → their LaTeX commands. Without
@@ -53,6 +54,7 @@ const UNI: Record<string, string> = {
   ' ': ' ',
   ' ': ' ', // thin / non-breaking space → ordinary space
 };
+
 // LaTeX-special ASCII that must be escaped when it appears as literal text.
 const ESC: Record<string, string> = {
   '%': '\\%',
@@ -98,6 +100,7 @@ const DELIM: Record<string, string> = {
   '\u3008': '\\langle',
   '\u3009': '\\rangle',
 };
+
 export const delim = (ch: string): string => DELIM[ch] ?? ch;
 
 export function escText(s: string): string {
@@ -110,7 +113,9 @@ const kids = (el: Element, ln: string): Element[] =>
   Array.from(el.childNodes).filter(
     (n): n is Element => n.nodeType === 1 && (n as Element).localName === ln,
   );
+
 const child = (el: Element, ln: string): Element | undefined => kids(el, ln)[0];
+
 const attrVal = (el: Element | undefined): string =>
   el
     ? (el.getAttributeNS(M_NS, 'val') ??
@@ -319,25 +324,4 @@ export function ommlToLatex(ommlFragment: string): string {
   } catch {
     return '';
   }
-}
-
-/** Escape a LaTeX string for use as element text. */
-export function escapeLatexText(latex: string): string {
-  return latex
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-/** Escape a LaTeX string for use inside a `data-latex="…"` attribute. */
-export function escapeLatexAttr(latex: string): string {
-  return escapeLatexText(latex).replace(/"/g, '&quot;');
-}
-
-/**
- * One equation as the inline node of @tiptap/extension-mathematics. The LaTeX is
- * repeated as text so it stays readable when nothing renders it.
- */
-export function mathNodeHtml(latex: string): string {
-  return `<span data-type="inline-math" data-latex="${escapeLatexAttr(latex)}">${escapeLatexText(latex)}</span>`;
 }

@@ -1,0 +1,36 @@
+import { filterStyles } from '../styles.js';
+
+// What the writer meant by a style. Everything else is the other app's look.
+const MEANINGFUL = new Set([
+  'text-align',
+  'font-weight',
+  'font-style',
+  'text-decoration',
+  'text-decoration-line',
+  'vertical-align',
+  'list-style-type',
+  'direction',
+  'width',
+  'height',
+]);
+
+// Chrome spells out defaults too, and `<i style="font-style: normal">` is not italic.
+const DEFAULT_VALUE = /^(?:normal|400|none|baseline|start|auto|ltr)\b/i;
+
+/**
+ * Drop the look a web page copies along with its text: Chrome writes out fonts,
+ * sizes, margins and colours on every element. A copy from inside a ProseMirror
+ * editor holds only styles that editor wrote, so there just the colours go.
+ */
+export function stripPageStyles(html: string): string {
+  if (!html.includes('style')) return html;
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const fromEditor = doc.querySelector('[data-pm-slice]') !== null;
+  filterStyles(doc, (property, value) =>
+    fromEditor
+      ? !/^(?:background(?:-color)?|color)$/.test(property)
+      : MEANINGFUL.has(property) && !DEFAULT_VALUE.test(value),
+  );
+  return doc.body.innerHTML;
+}

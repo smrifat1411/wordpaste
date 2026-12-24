@@ -1,13 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import {
-  cleanWordHtml,
-  isWordHtml,
-  hasWordMath,
-  transformPastedHTML,
-  isGoogleDocsHtml,
-  cleanGoogleDocsHtml,
-} from '../src/word-paste-cleaner.js';
+import { hasWordMath, transformPastedHTML } from '../src/index.js';
+import { cleanGoogleDocsHtml, isGoogleDocsHtml } from '../src/sources/google-docs.js';
+import { cleanWordHtml, isWordHtml } from '../src/sources/word.js';
 
 // LaTeX appears twice: in `data-latex`, and as text so it degrades readably.
 const inlineMath = (latex: string, text = latex) =>
