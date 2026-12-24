@@ -120,180 +120,83 @@ const kids = (el: Element, ln: string): Element[] =>
 
 const child = (el: Element, ln: string): Element | undefined => kids(el, ln)[0];
 
-const attrVal = (el: Element | undefined): string =>
-  el
-    ? (el.getAttributeNS(M_NS, 'val') ??
-      el.getAttribute('m:val') ??
-      el.getAttribute('val') ??
-      '')
-    : '';
+const attrVal = (el: Element): string =>
+  el.getAttributeNS(M_NS, 'val') ?? el.getAttribute('val') ?? '';
 
 function conv(node: Element): string {
-  let out = '';
-  for (const n of Array.from(node.childNodes)) {
-    if (n.nodeType !== 1) continue;
-    const el = n as Element;
-    switch (el.localName) {
-      case 'r': {
-        // Math run text. Three forms seen in the wild: the .docx wraps it in
-        // <m:t>; Word's HTML clipboard stores it directly in the run OR wraps it
-        // in HTML formatting (<i>/<b>/<span> — math variables come through
-        // italicized). Reading the run's full textContent captures all three
-        // (<m:rPr> run-properties carry no text). Verified on a real Mac Word
-        // multi-equation clipboard paste.
-        const raw = el.textContent ?? '';
-        // <m:nor/> marks a run as upright text: units and words like "2.5 m" or
-        // "and". Without \text{} they render as italic variables.
-        const rPr = child(el, 'rPr');
-        const upright = raw.trim() && rPr && child(rPr, 'nor');
-        out += upright ? `\\text{${escPlain(raw)}}` : escText(raw);
-        break;
-      }
-      case 'f': {
-        // fraction — <m:fPr><m:type> picks the shape. Absent or "bar" is the
-        // horizontal rule; "noBar" is how Word writes a binomial coefficient,
-        // and "lin"/"skw" are written inline with a slash.
-        const nu = child(el, 'num'),
-          de = child(el, 'den');
-        const top = nu ? conv(nu) : '',
-          bot = de ? conv(de) : '';
-        const fPr = child(el, 'fPr');
-        const type = fPr ? attrVal(child(fPr, 'type')) : '';
-        if (type === 'noBar') out += `\\binom{${top}}{${bot}}`;
-        else if (type === 'lin' || type === 'skw') out += `${top}/${bot}`;
-        else out += `\\frac{${top}}{${bot}}`;
-        break;
-      }
-      case 'sSub': {
-        const e = child(el, 'e'),
-          s = child(el, 'sub');
-        out += `{${e ? conv(e) : ''}}_{${s ? conv(s) : ''}}`;
-        break;
-      }
-      case 'sSup': {
-        const e = child(el, 'e'),
-          s = child(el, 'sup');
-        out += `{${e ? conv(e) : ''}}^{${s ? conv(s) : ''}}`;
-        break;
-      }
-      case 'sSubSup': {
-        const e = child(el, 'e'),
-          sb = child(el, 'sub'),
-          sp = child(el, 'sup');
-        out += `{${e ? conv(e) : ''}}_{${sb ? conv(sb) : ''}}^{${sp ? conv(sp) : ''}}`;
-        break;
-      }
-      case 'rad': {
-        // radical (n-th root)
-        const dg = child(el, 'deg'),
-          e = child(el, 'e');
-        const dc = dg ? conv(dg) : '';
-        out += dc
-          ? `\\sqrt[${dc}]{${e ? conv(e) : ''}}`
-          : `\\sqrt{${e ? conv(e) : ''}}`;
-        break;
-      }
-      case 'd': {
-        // delimiter (parentheses/brackets/braces)
-        const dpr = child(el, 'dPr');
-        let beg = '(',
-          end = ')',
-          sep = ',';
-        if (dpr) {
-          const bEl = child(dpr, 'begChr'),
-            eEl = child(dpr, 'endChr'),
-            sEl = child(dpr, 'sepChr');
-          // Present-but-empty means "no delimiter on this side" — Word writes
-          // that for the open edge of a cases block. Absent means "default",
-          // which is why these read the element rather than its value.
-          if (bEl) beg = attrVal(bEl);
-          if (eEl) end = attrVal(eEl);
-          if (sEl) sep = attrVal(sEl);
-        }
-        const inner = kids(el, 'e').map(conv).join(sep);
-        out += `\\left${delim(beg)} ${inner} \\right${delim(end)}`;
-        break;
-      }
-      case 'nary': {
-        // n-ary operator (∑, ∫, ∏ …)
-        const pr = child(el, 'naryPr');
-        const chr = pr ? attrVal(child(pr, 'chr')) : '';
-        const op = UNI[chr] || (chr ? escText(chr) : '\\int ');
-        const sb = child(el, 'sub'),
-          sp = child(el, 'sup'),
-          e = child(el, 'e');
-        out += `${op}${sb ? `_{${conv(sb)}}` : ''}${sp ? `^{${conv(sp)}}` : ''}{${e ? conv(e) : ''}}`;
-        break;
-      }
-      case 'func': {
-        // named function with argument
-        const fn = child(el, 'fName'),
-          e = child(el, 'e');
-        out += `${fn ? conv(fn) : ''}\\left(${e ? conv(e) : ''}\\right)`;
-        break;
-      }
-      case 'limLow': {
-        const e = child(el, 'e'),
-          l = child(el, 'lim');
-        out += `${e ? conv(e) : ''}_{${l ? conv(l) : ''}}`;
-        break;
-      }
-      case 'limUpp': {
-        const e = child(el, 'e'),
-          l = child(el, 'lim');
-        out += `${e ? conv(e) : ''}^{${l ? conv(l) : ''}}`;
-        break;
-      }
-      case 'bar': {
-        // <m:barPr><m:pos val="bot"/> puts the rule under the expression.
-        const e = child(el, 'e');
-        const barPr = child(el, 'barPr');
-        const cmd =
-          (barPr ? attrVal(child(barPr, 'pos')) : '') === 'bot'
-            ? 'underline'
-            : 'overline';
-        out += `\\${cmd}{${e ? conv(e) : ''}}`;
-        break;
-      }
-      case 'acc': {
-        // Every accent used to collapse to \hat, which turns a vector into a
-        // circumflex — the wrong symbol in most physics and engineering
-        // documents, and silently so.
-        const e = child(el, 'e');
-        const accPr = child(el, 'accPr');
-        const cmd = ACCENT[accPr ? attrVal(child(accPr, 'chr')) : ''] ?? 'hat';
-        out += `\\${cmd}{${e ? conv(e) : ''}}`;
-        break;
-      }
+  return Array.from(node.children, convertElement).join('');
+}
 
-      case 'sPre': {
-        // pre-sub/superscript — an isotope such as {}_{6}^{14}C.
-        const e = child(el, 'e'),
-          sb = child(el, 'sub'),
-          sp = child(el, 'sup');
-        out += `{}${sb ? `_{${conv(sb)}}` : ''}${sp ? `^{${conv(sp)}}` : ''}{${e ? conv(e) : ''}}`;
-        break;
-      }
+function convertElement(el: Element): string {
+  /** A child element, converted. Empty when Word left it out. */
+  const part = (name: string): string => {
+    const found = child(el, name);
+    return found ? conv(found) : '';
+  };
+  /** A setting such as `<m:fPr><m:type m:val="lin"/></m:fPr>`. Undefined when absent. */
+  const setting = (name: string): string | undefined => {
+    const group = child(el, `${el.localName}Pr`);
+    const found = group && child(group, name);
+    return found && attrVal(found);
+  };
+  const script = (mark: string, name: string): string =>
+    child(el, name) ? `${mark}{${part(name)}}` : '';
 
-      case 'eqArr': {
-        // equation array — Word's multi-line aligned block. Without this the
-        // lines run together into one expression.
-        out += `\\begin{aligned} ${kids(el, 'e').map(conv).join(' \\\\ ')} \\end{aligned}`;
-        break;
-      }
-      case 'm': {
-        // matrix
-        const rows = kids(el, 'mr')
-          .map((r) => kids(r, 'e').map(conv).join(' & '))
-          .join(' \\\\ ');
-        out += `\\begin{matrix} ${rows} \\end{matrix}`;
-        break;
-      }
-      default:
-        out += conv(el); // a wrapper: go inside
+  switch (el.localName) {
+    case 'r': {
+      // The text sits in <m:t> or straight in the run, sometimes inside <i> or
+      // <span>. `textContent` reads them all.
+      const raw = el.textContent ?? '';
+      // <m:nor/> marks upright text: units and words like "2.5 m" or "and".
+      // Without \text{} they render as italic variables.
+      return raw.trim() && setting('nor') !== undefined ? `\\text{${escPlain(raw)}}` : escText(raw);
     }
+    case 'f': {
+      // "noBar" is how Word writes a binomial, "lin" and "skw" use a slash.
+      const type = setting('type');
+      if (type === 'noBar') return `\\binom{${part('num')}}{${part('den')}}`;
+      if (type === 'lin' || type === 'skw') return `${part('num')}/${part('den')}`;
+      return `\\frac{${part('num')}}{${part('den')}}`;
+    }
+    case 'sSub':
+      return `{${part('e')}}_{${part('sub')}}`;
+    case 'sSup':
+      return `{${part('e')}}^{${part('sup')}}`;
+    case 'sSubSup':
+      return `{${part('e')}}_{${part('sub')}}^{${part('sup')}}`;
+    case 'rad': {
+      const degree = part('deg');
+      return `\\sqrt${degree && `[${degree}]`}{${part('e')}}`;
+    }
+    case 'd': {
+      // Empty means "no bracket on this side", as on the open edge of a cases
+      // block. Absent means the default, hence `??`.
+      const inner = kids(el, 'e').map(conv).join(setting('sepChr') ?? ',');
+      return `\\left${delim(setting('begChr') ?? '(')} ${inner} \\right${delim(setting('endChr') ?? ')')}`;
+    }
+    case 'nary': // ∑, ∫, ∏ …
+      return `${escText(setting('chr') || '∫')}${script('_', 'sub')}${script('^', 'sup')}{${part('e')}}`;
+    case 'func':
+      return `${part('fName')}\\left(${part('e')}\\right)`;
+    case 'limLow':
+      return `${part('e')}_{${part('lim')}}`;
+    case 'limUpp':
+      return `${part('e')}^{${part('lim')}}`;
+    case 'bar':
+      return `\\${setting('pos') === 'bot' ? 'underline' : 'overline'}{${part('e')}}`;
+    case 'acc':
+      return `\\${ACCENT[setting('chr') ?? ''] ?? 'hat'}{${part('e')}}`;
+    case 'sPre': // an isotope, such as {}_{6}^{14}C
+      return `{}${script('_', 'sub')}${script('^', 'sup')}{${part('e')}}`;
+    case 'eqArr': // several lines, aligned
+      return `\\begin{aligned} ${kids(el, 'e').map(conv).join(' \\\\ ')} \\end{aligned}`;
+    case 'm': {
+      const rows = kids(el, 'mr').map((row) => kids(row, 'e').map(conv).join(' & '));
+      return `\\begin{matrix} ${rows.join(' \\\\ ')} \\end{matrix}`;
+    }
+    default:
+      return conv(el); // a wrapper: go inside
   }
-  return out;
 }
 
 /**
